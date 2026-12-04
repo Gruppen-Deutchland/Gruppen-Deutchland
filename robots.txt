@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
-
+Disallow: /admin/
+Disallow: /g/metadata
+Disallow: /g/photo
 Sitemap: https://grouptreff.de/sitemap.xml
