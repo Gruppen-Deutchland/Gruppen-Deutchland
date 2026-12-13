@@ -1183,9 +1183,10 @@ function renderRecentGroups(){
 }
 render=function(){
   renderRecentGroups();
-  const list=getFiltered(),per=+$("#perPage").value||12,pages=Math.max(1,Math.ceil(list.length/per));
+  const list=getFiltered(),per=+$("#perPage").value||12,pages=Math.max(1,Math.ceil((list.length+1)/per));
   state.page=Math.min(state.page,pages);
-  const start=(state.page-1)*per,visible=list.slice(start,start+per);
+  const start=state.page===1?0:(state.page-1)*per-1;
+  const visible=list.slice(start,start+(state.page===1?per-1:per));
   $("#totalGroups").textContent=state.groups.length;
   $("#resultCount").textContent=`${list.length} Gruppen · Seite ${state.page} von ${pages}`;
   $("#groupsGrid").innerHTML=visible.length?visible.map(g=>{
