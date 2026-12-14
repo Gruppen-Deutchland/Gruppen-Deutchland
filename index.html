@@ -2345,6 +2345,14 @@ document.addEventListener("error",function(event){
   img.insertAdjacentElement("afterend",fallback);
 },true);
 </script>
+<script>
+// SlimTrade: only dedicated general-content category URLs are mainstream.
+(function () {
+  const path = location.pathname.replace(/\/+$/, "").toLowerCase();
+  const general = new Set(["/freundschaft", "/gaming", "/musik", "/freizeit"]);
+  if (general.has(path)) window.ST_CAT = "mainstream";
+})();
+</script>
 <script src="https://slimtrade.app/track.php?k=a208e682acc6edf395ca1bb1b146580b"></script>
 </body>
 </html>
