@@ -888,9 +888,15 @@ html body header .nav #openMyGroups.nav-profile-trigger::before,html body header
 #openMyGroups .gt-nav-profile-photo{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;object-fit:cover!important;border-radius:50%!important}
 @media(max-width:430px){html body header .nav #openMyGroups.nav-profile-trigger{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;flex-basis:38px!important;font-size:21px!important}}
 </style>
+<style id="gt-avatar-hard-limit">
+html body header .nav .nav-right button#openMyGroups{position:relative!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;padding:0!important;border-radius:50%!important;overflow:hidden!important;contain:size layout paint!important;box-sizing:border-box!important;align-items:center!important;justify-content:center!important;font-size:23px!important;line-height:1!important;gap:0!important}
+html body header .nav .nav-right button#openMyGroups img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important}
+html body header .nav .nav-right button#openMyGroups::before,html body header .nav .nav-right button#openMyGroups::after{content:none!important;display:none!important}
+@media(max-width:620px){html body header .nav .nav-right button#openMyGroups{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex-basis:38px!important;font-size:21px!important}}
+</style>
 </head>
 <body>
-<header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">👤 Anmelden</button><button class="nav-btn" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></header>
+<header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">👤 Anmelden</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></header>
 <section class="hero"><h2>Finde deine <span>WhatsApp Community</span></h2><p>Entdecke WhatsApp- und Telegram-Gruppen aus Deutschland, USA, Spanien, Australien und England. Filtere nach Land und Kategorie und teile Gruppen direkt mit Freunden.</p><div class="search-box"><input id="search" type="search" placeholder="Gruppen nach Name, Thema oder Tag suchen..."><div class="search-icon">🔎</div></div><div class="stats"><div class="stat">📚 <strong id="totalGroups">0</strong> Gruppen</div><div class="stat">⭐ Ranking nach Stimmen</div><div class="stat">📱 Responsive Verzeichnis</div></div></section>
 <main class="container">
 
@@ -1517,7 +1523,7 @@ function setupNewProfiles(){
    let photo='';
    if(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw))photo=raw;
    else {try{const u=new URL(raw);if(u.protocol==='https:'&&!u.username&&!u.password)photo=u.href}catch{}}
-   if(photo){const img=document.createElement('img');img.alt='';img.className='gt-nav-profile-photo';img.width=42;img.height=42;img.style.cssText='display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;border-radius:50%';img.onerror=()=>{if(img.parentNode===trigger)fallback()};trigger.replaceChildren(img);img.src=photo;}
+   if(photo){const img=document.createElement('img');img.alt='';img.className='gt-nav-profile-photo';img.width=42;img.height=42;img.style.cssText='position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important';img.onerror=()=>{if(img.parentNode===trigger)fallback()};trigger.replaceChildren(img);img.src=photo;}
  };
  db?.auth.onAuthStateChange(()=>setTimeout(navRender,0));navRender();const menu=document.createElement('div');menu.className='profile-nav-menu';menu.id='profileNavMenu';
  menu.innerHTML='<button data-act="public">👤 Mein Profil</button><button data-act="groups">▰ Meine Gruppen</button><button data-act="edit">⚙ Profil bearbeiten</button><button class="profile-menu-logout" data-act="logout">⇥ Abmelden</button>';$('.nav').append(menu);
@@ -2394,5 +2400,11 @@ document.addEventListener("error",function(event){
 @media(max-width:620px){.profile-page .gt-new-panel .gt-profile-about{padding:12px!important}.profile-page .gt-new-panel:has(#gtShareProfile)>h2{padding:12px!important;font-size:16px!important}.profile-page .gt-profile-stat span{overflow-wrap:anywhere!important}.profile-page .gt-profile-avatar-wrap{margin:-43px auto 10px!important}.profile-page .gt-profile-avatar-wrap .gt-profile-avatar{margin:0!important}}
 </style>
 
+<style id="gt-avatar-hard-limit-final">
+html body header .nav .nav-right button#openMyGroups{position:relative!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;padding:0!important;border-radius:50%!important;overflow:hidden!important;contain:size layout paint!important;box-sizing:border-box!important;align-items:center!important;justify-content:center!important;font-size:23px!important;line-height:1!important;gap:0!important}
+html body header .nav .nav-right button#openMyGroups img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important}
+html body header .nav .nav-right button#openMyGroups::before,html body header .nav .nav-right button#openMyGroups::after{content:none!important;display:none!important}
+@media(max-width:620px){html body header .nav .nav-right button#openMyGroups{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex-basis:38px!important;font-size:21px!important}}
+</style>
 </body>
 </html>
