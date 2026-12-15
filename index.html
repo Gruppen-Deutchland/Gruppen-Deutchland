@@ -1077,6 +1077,13 @@ html body header .nav .nav-right .gt-account-slot #openAuth::after{content:'👤
 html body header .nav .nav-right .gt-account-slot button[style*="display:none"],html body header .nav .nav-right .gt-account-slot button[style*="display: none"]{display:none!important}
 @media(max-width:620px){html body header .nav .nav-right .gt-account-slot{--gt-account-size:38px}html body header .nav .nav-right .gt-account-slot #openMyGroups{font-size:21px!important}}
 </style>
+
+<style id="gt-avatar-exclusive">
+html body header .nav .nav-right .gt-account-slot:has(#openMyGroups:not([style*="display:none"]):not([style*="display: none"])) #openAuth{display:none!important;visibility:hidden!important}
+html body header .nav .nav-right .gt-account-slot #openMyGroups:has(img.gt-nav-profile-photo)::before,
+html body header .nav .nav-right .gt-account-slot #openMyGroups:has(img.gt-nav-profile-photo)::after{content:none!important;display:none!important}
+html body header .nav .nav-right .gt-account-slot #openMyGroups:has(img.gt-nav-profile-photo){font-size:0!important;background:#fff!important}
+</style>
 </head>
 <body>
 <header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><div class="gt-account-slot"><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">👤 Anmelden</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></div></header>
