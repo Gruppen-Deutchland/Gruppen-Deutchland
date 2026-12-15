@@ -894,9 +894,192 @@ html body header .nav .nav-right button#openMyGroups img{position:absolute!impor
 html body header .nav .nav-right button#openMyGroups::before,html body header .nav .nav-right button#openMyGroups::after{content:none!important;display:none!important}
 @media(max-width:620px){html body header .nav .nav-right button#openMyGroups{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex-basis:38px!important;font-size:21px!important}}
 </style>
+
+<style>
+/* Cada plataforma conserva su identidad visual dentro del directorio. */
+.group-card.telegram-card{background:linear-gradient(145deg,#edfaff,#cceeff)!important;border-color:#91d7f3!important;box-shadow:0 5px 13px rgba(34,158,217,.22)!important}
+.group-card.telegram-card:hover{box-shadow:0 8px 18px rgba(34,158,217,.34)!important}
+.group-card.telegram-card .group-image .image-fallback{background:#cceeff!important}
+.group-card.telegram-card .group-category{color:#1689bf!important}
+.platform-card-icon{position:absolute;left:9px;bottom:8px;width:29px;height:29px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#25D366;box-shadow:0 2px 5px rgba(0,0,0,.2);z-index:4}
+.platform-card-icon.telegram{background:#229ED9}
+.platform-card-icon svg{width:23px;height:23px;display:block}
+@media(max-width:620px){.group-card.telegram-card{background:linear-gradient(145deg,#edfaff,#cceeff)!important}.platform-card-icon{left:8px;bottom:7px}}
+/* La descripción siempre es visible, también en teléfonos angostos. */
+.group-card .card-description{display:-webkit-box!important;margin:0 auto 4px;overflow:hidden;color:#397b78;font-size:13px;line-height:1.35;text-align:center;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+@media(max-width:470px){.group-card .card-description{display:-webkit-box!important;flex:0 0 30px!important;min-height:30px!important;margin:0 0 3px!important;font-size:10px!important;text-align:left!important}.group-card .group-tags{flex:0 0 34px!important;height:34px!important;min-height:34px!important}}
+.seo-group-link{color:inherit;text-decoration:none;cursor:pointer}.seo-group-link:hover,.seo-group-link:focus-visible{text-decoration:underline;text-underline-offset:2px}
+</style>
+<style id="grouptreff-visual-refresh">
+/* Refresh visual no destructivo: mantiene IDs, eventos y estructura de la app. */
+:root{--bg:#f3f7f5;--card:#fff;--card2:#f7faf8;--border:#dce9e1;--text:#183126;--muted:#63776c;--shadow:0 8px 28px rgba(18,67,39,.075)}
+body{background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header{box-shadow:0 4px 20px rgba(11,80,41,.13)}
+.nav-btn,.category,.country-btn,.page-btn,.vote-btn,.mini-green-btn,.submit{transition:background-color .2s,border-color .2s,box-shadow .2s,transform .2s}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #80d6a1;outline-offset:3px}
+.container{max-width:1240px}
+.country-directory,.categories{scroll-padding:14px}
+.country-btn,.category{border-radius:999px;box-shadow:0 2px 7px rgba(13,64,36,.035)}
+.country-btn:hover,.category:hover{transform:translateY(-1px)}
+.directory-bar select{border:1px solid #d6e7dc;border-radius:12px;box-shadow:0 3px 10px rgba(12,64,36,.035);background-color:#fff;font-weight:600}
+.groups-heading{padding:8px 0 3px}.groups-heading h2{letter-spacing:-.55px;font-weight:800}
+.result-count{background:#e6f6eb;color:#177442;border-radius:999px;padding:6px 11px;font-weight:700}
+.groups-grid{gap:18px}
+.group-card{border-radius:18px!important;border:1px solid #d5e9dc!important;background:#fff!important;box-shadow:0 6px 22px rgba(14,65,35,.09)!important;transition:transform .22s,box-shadow .22s,border-color .22s!important}
+.group-card:hover{transform:translateY(-4px)!important;box-shadow:0 15px 35px rgba(14,65,35,.15)!important;border-color:#9ad8ae!important}
+.group-card.telegram-card{background:#f8fcff!important;border-color:#c8e7f5!important}
+.group-card.telegram-card:hover{border-color:#8bcde9!important;box-shadow:0 15px 35px rgba(34,158,217,.14)!important}
+.group-card .group-image{background:linear-gradient(155deg,#f0fff5,#e5f7ed)!important}
+.group-card.telegram-card .group-image{background:linear-gradient(155deg,#f2fbff,#e3f4ff)!important}
+.group-card .group-image img{transition:transform .25s ease}.group-card:hover .group-image img{transform:scale(1.035)}
+.group-card .group-title{color:#183326;font-weight:800;letter-spacing:-.25px}.group-card .seo-group-link:hover{color:#138144;text-decoration:none}
+.group-card .card-description{color:#65766b!important}
+.group-card .group-category{color:#237c50}
+.group-card .owner-badge{box-shadow:0 3px 12px rgba(15,60,36,.11)}
+.group-card .top-vote{border-radius:999px;background:rgba(255,255,255,.9);padding:5px 8px;box-shadow:0 2px 9px rgba(20,55,35,.08)}
+.group-card .age-badge{border-radius:6px}
+.group-card .group-share:hover{color:#16a34a}
+.pagination{gap:9px}.page-btn{border-radius:11px;font-weight:700}.page-btn:hover{transform:translateY(-2px)}
+.cta{border-radius:22px;box-shadow:0 14px 35px rgba(19,128,64,.13);background:linear-gradient(125deg,#128b46,#16a34a 60%,#15916d)}
+.cta button{border-radius:12px;box-shadow:0 5px 16px rgba(0,0,0,.12)}
+.modal-box{border:1px solid var(--border);box-shadow:0 22px 60px rgba(7,35,20,.22)}
+.dark .group-card{background:#182b23!important;border-color:#2b5340!important}.dark .group-card.telegram-card{background:#152d3a!important;border-color:#27536a!important}
+.dark .group-card .group-title{color:#f5fff9}.dark .group-card .group-image{background:#234333!important}.dark .group-card.telegram-card .group-image{background:#1b4153!important}
+.dark .directory-bar select{background:#1e293b;color:#f8fafc;border-color:#334155}
+@media(max-width:920px){.groups-grid{gap:12px}.groups-heading{padding:4px 0}}
+@media(max-width:620px){.groups-grid{gap:11px!important;padding:0 12px!important}.group-card{border-radius:14px!important}.groups-heading{margin-left:12px!important;margin-right:12px!important}.directory-bar{margin-left:12px!important;margin-right:12px!important}.group-card .group-title{letter-spacing:-.15px}.country-directory,.categories{border-color:#e3ece6}}
+@media(max-width:390px){.groups-grid{gap:8px!important;padding:0 8px!important}}
+@media(prefers-reduced-motion:reduce){.group-card,.group-card .group-image img,.nav-btn,.category,.country-btn,.page-btn{transition:none!important}.group-card:hover,.group-card:hover .group-image img{transform:none!important}}
+</style>
+<style id="grouptreff-forest-header">
+/* GroupTreff · cabecera verde bosque, contraste y botones destacados */
+:root{--header:#075844}
+header,body.dark header{background:linear-gradient(115deg,#063f35 0%,#08634c 58%,#087d5b 100%)!important;border-bottom:1px solid rgba(255,255,255,.14)!important;box-shadow:0 5px 22px rgba(3,52,39,.20)!important;backdrop-filter:none}
+.profile-page>header{background:linear-gradient(115deg,#063f35 0%,#08634c 58%,#087d5b 100%)!important}
+.nav .logo-image{filter:brightness(0) invert(1)}
+.nav .nav-btn:not(.add-btn):not(.nav-profile-trigger),.language-trigger,.mobile-menu-toggle{border:1px solid rgba(255,255,255,.42)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;box-shadow:0 2px 7px rgba(0,0,0,.08);transition:background .2s,transform .2s,box-shadow .2s}
+.nav .nav-btn:not(.add-btn):not(.nav-profile-trigger):hover,.language-trigger:hover,.mobile-menu-toggle:hover{background:rgba(255,255,255,.23)!important;transform:translateY(-1px)}
+.nav .add-btn,.nav.mobile-menu-open .nav-right .add-btn{background:#29db79!important;color:#063b2c!important;border:1px solid #57ee9b!important;font-weight:900!important;box-shadow:0 4px 13px rgba(0,0,0,.20)!important;transition:filter .2s,box-shadow .2s}
+.nav .add-btn:hover{filter:brightness(1.07);box-shadow:0 7px 18px rgba(0,0,0,.25)!important}
+.nav .nav-profile-trigger,.nav #openMyGroups.nav-profile-trigger{background:#fff!important;color:#075844!important;border:1px solid #fff!important;font-weight:900!important}
+.nav-search{border-color:rgba(255,255,255,.45)!important;background:rgba(255,255,255,.13)!important}
+.nav-search input,.nav-search button{color:#fff!important}.nav-search input::placeholder{color:rgba(255,255,255,.82)!important}
+@media(max-width:620px){.nav.mobile-menu-open .nav-right{background:#fff!important}.nav.mobile-menu-open .nav-right .nav-btn:not(.add-btn){color:#075844!important;background:#f3faf6!important;border-color:#d2e8db!important}.nav.mobile-menu-open .nav-right .add-btn{color:#063b2c!important}}
+/* Buscador visible en móviles sin ocultar el acceso ni el menú. */
+@media(max-width:620px){
+  header .nav{height:108px!important;min-height:108px!important;position:relative}
+  header .nav-search{display:flex!important;position:absolute!important;top:59px!important;left:10px!important;right:10px!important;width:auto!important;height:39px!important;transform:none!important;margin:0!important;border-radius:10px!important;z-index:3}
+  header .nav-search input{width:100%;font-size:13px!important}
+  header .nav-search button{flex:0 0 43px}
+  header .nav-right{top:54px!important}
+  header .nav.mobile-menu-open .nav-right{top:54px!important;z-index:150!important}
+}
+@media(min-width:621px) and (max-width:920px){
+  header .nav-search{display:flex!important;position:absolute!important;top:62px!important;left:14px!important;right:14px!important;width:auto!important;transform:none!important;max-width:none!important}
+}
+</style>
+<style id="grouptreff-two-stage-preview">
+#groupPreviewModal{z-index:550}
+.group-preview-box{max-width:420px;min-height:330px;padding:32px 24px;text-align:center;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.group-preview-box .close{top:12px;right:12px}
+.preview-votes{position:absolute;right:58px;top:46px;font-size:13px;color:var(--text)}
+.preview-avatar{width:132px;height:132px;position:relative;margin:20px auto 19px;border-radius:50%;background:#e3f7e9;box-shadow:0 7px 22px rgba(15,70,40,.13)}
+.preview-avatar img,.preview-avatar #previewFallback{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.preview-avatar #previewFallback{display:grid;place-items:center;font-size:52px}
+.preview-online{position:absolute;right:2px;bottom:7px;width:17px;height:17px;border:3px solid var(--card);border-radius:50%;background:#22c55e}
+.group-preview-box h2{max-width:100%;margin:0 0 22px;padding:0;font-size:19px;overflow-wrap:anywhere}
+.preview-next{width:min(100%,270px);border:0;border-radius:6px;padding:14px 15px;background:#1dce65;color:white;font-weight:800;box-shadow:0 5px 15px rgba(14,130,62,.14)}
+.preview-next:hover{background:#13ac50}
+@media(max-width:480px){.group-preview-box{min-height:310px;padding:24px 18px}.preview-avatar{width:116px;height:116px}}
+</style>
+<style id="gt-adult-image-blur">
+/* Censura preventiva: no se revelan miniaturas adultas sin confirmar 18+. */
+.group-card.gt-adult-image .group-image img,
+.profile-group-card.gt-adult-image .group-image img,
+.my-group-item.gt-adult-image .my-group-thumb,
+body.gt-adult-detail:not(.gt-age-confirmed) .detail-cover img {
+  filter:blur(5px) brightness(.96) !important;
+  transform:scale(1.035);
+  transition:filter .25s ease,transform .25s ease;
+}
+/* Mantener las fotos de adultos borrosas en las tarjetas aun después de confirmar. */
+.group-card.gt-adult-image .group-image>div[role="button"],
+.group-card.gt-adult-image .group-image>a {overflow:hidden}
+body.gt-age-confirmed.gt-adult-detail .detail-cover img {filter:none;transform:none}
+
+/* Bandera visible en la tarjeta, sin interferir con la foto ni los votos. */
+#groupsGrid .group-card .gt-card-country-flag,
+.profile-group-card .gt-card-country-flag{
+ position:absolute;right:12px;bottom:8px;z-index:5;
+ display:grid;place-items:center;width:30px;height:30px;
+ border:2px solid white;border-radius:50%;overflow:hidden;
+ background:white;box-shadow:0 2px 7px rgba(0,0,0,.23);pointer-events:none;
+}
+#groupsGrid .group-card .gt-card-country-flag .real-flag,
+.profile-group-card .gt-card-country-flag .real-flag{width:100%;height:100%;border:0;box-shadow:none;border-radius:50%;}
+#groupsGrid .group-card .gt-card-country-flag svg,
+.profile-group-card .gt-card-country-flag svg{width:100%;height:100%;}
+</style>
+<style id="gt-profile-final-layout">
+.profile-page #myGroupsModal .modal-box:has(#gtEditProfile),.profile-page #myGroupsModal .modal-box:has(#gtOwnCount){max-width:760px;background:#fff;padding:20px;box-shadow:none}
+.gt-own-heading{display:flex;align-items:center;justify-content:space-between}.gt-own-heading h2{font-size:18px}.gt-own-heading small{font-weight:400;color:#777;font-size:12px}.gt-own-heading .nav-btn{color:#168577;background:white;border:1px solid #ddd}.profile-page #myGroupsList:not(.profile-cards-grid){display:grid;grid-template-columns:1fr!important;gap:10px;max-height:none;overflow:visible}.profile-page #myGroupsList .my-group-item{display:grid;grid-template-columns:44px minmax(0,1fr) 32px!important;gap:12px;background:#fff;border:1px solid #e2e6e3;border-radius:12px;padding:12px;align-items:center}.profile-page #myGroupsList .my-group-thumb{width:44px;height:44px;background:#e3f4ed;font-size:22px}.profile-page #myGroupsList .my-group-item h3{font-size:14px;font-weight:600;margin:0 0 3px;overflow-wrap:anywhere}.gt-link-state{font-size:11px;margin-bottom:3px}.gt-link-state.active{color:#168577}.gt-link-state.expired{color:#dc2626}.gt-link-state.pending{color:#a16207}.profile-page #myGroupsList .my-group-actions{grid-column:auto;display:flex;flex-direction:column;gap:5px}.profile-page #myGroupsList .my-group-actions button{width:30px;height:29px;padding:0;background:#fff;border:1px solid #e1e7e3;border-radius:8px;font-size:17px}.gt-inline-edit{border-top:1px solid #eee;padding:12px 0!important}.gt-inline-edit .nav-btn{color:#168577;background:white;border:1px solid #ddd;margin-top:8px}.gt-inline-edit h3{margin-bottom:12px!important}.gt-inline-edit .submit{margin-top:10px}.gt-new-panel:has(#gtEditProfile),.gt-new-panel:has(#gtOwnCount){border:0;box-shadow:none;padding:0;margin-bottom:12px}.gt-new-panel:has(#gtEditProfile) .gt-profile-card{margin-bottom:20px}#gtEditProfile h3{font-size:11px;text-transform:uppercase;color:#555;font-weight:500;border-bottom:1px solid #ddd;padding-bottom:12px;margin:22px 0 16px}#gtEditProfile .form-group label{font-size:12px;font-weight:400;color:#555}#gtEditProfile input:not([type=radio]),#gtEditProfile select{border-radius:999px;background:white;border:1px solid #ddd;padding:9px 13px}#gtEditProfile textarea{background:white;border:1px solid #ddd;border-radius:8px}#gtEditProfile .submit{display:block;width:auto;margin:18px 0 0 auto;border-radius:999px;background:#16b76a;padding:12px 18px}.gt-radio-row{display:flex;gap:16px;flex-wrap:wrap}.gt-radio-row label{display:flex;align-items:center;gap:5px}.gt-delete-zone{border:1px solid #e9b8b8;border-radius:10px;padding:14px;margin-top:24px;color:#dc2626}.gt-delete-zone button{display:block;margin:12px 0 0 auto;background:#dc2626;color:white;border:0}.profile-page .profile-group-card{height:330px!important}.profile-page .profile-group-card .group-content{padding-bottom:9px!important;height:156px!important}.profile-page .profile-group-card .gt-footer-vote-slot .top-vote{position:static!important;background:transparent!important;box-shadow:none!important;color:#16a34a!important;padding:0!important}.profile-page #myGroupsList.profile-cards-grid{gap:20px;max-height:none;overflow:visible}.profile-page .profile-group-card .group-image{flex-shrink:0}@media(max-width:760px){.profile-page .profile-group-card{height:320px!important}}@media(max-width:470px){.profile-page .profile-group-card{height:302px!important}.profile-page #myGroupsList.profile-cards-grid{gap:10px}.profile-page #myGroupsModal .modal-box:has(#gtEditProfile),.profile-page #myGroupsModal .modal-box:has(#gtOwnCount){padding:14px}}
+</style>
+<style id="gt-mobile-profile-fix">
+.profile-page #myGroupsList .my-group-item .my-group-actions{display:flex!important;flex-direction:column!important;grid-column:3!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:36px!important;min-width:0!important;margin:0!important;padding:0!important}
+.profile-page #myGroupsList .my-group-item .my-group-actions button{position:static!important;transform:none!important;display:flex!important;align-items:center!important;justify-content:center!important;width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;max-width:34px!important;padding:0!important;margin:0!important;border:1px solid #e1e7e3!important;border-radius:9px!important;background:#fff!important;box-shadow:none!important;font-size:0!important;overflow:hidden!important;flex:none!important}
+.profile-page #myGroupsList .my-group-actions button::before,.profile-page #myGroupsList .my-group-actions button::after{content:none!important;display:none!important}
+.profile-page #myGroupsList .my-group-actions button svg{display:block!important;width:17px!important;height:17px!important;flex:none!important;pointer-events:none}
+.profile-page #myGroupsList .my-group-actions .edit-own-group{color:#168577!important}.profile-page #myGroupsList .my-group-actions .delete-own-group{color:#dc2626!important}
+.profile-page #myGroupsList .my-group-item{grid-template-columns:44px minmax(0,1fr) 36px!important;min-width:0!important;width:100%!important;overflow:hidden!important}.profile-page #myGroupsList .my-group-thumb{border-radius:50%!important;object-fit:cover!important}
+@media(max-width:620px){
+.profile-page #myGroupsModal{position:static!important;display:block!important;min-height:0!important;height:auto!important;padding:12px 10px 34px!important;align-items:flex-start!important;justify-content:flex-start!important;margin:0!important}
+.profile-page #myGroupsModal .modal-box{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;transform:none!important;margin:0 auto!important;max-height:none!important;height:auto!important;overflow:visible!important;width:100%!important;max-width:100%!important;border-radius:14px!important}
+.profile-page #myGroupsModal .modal-box:has(#gtOwnCount),.profile-page #myGroupsModal .modal-box:has(#gtEditProfile){padding:10px!important}
+.profile-page #myGroupsList .my-group-item{gap:8px!important;padding:9px!important;grid-template-columns:42px minmax(0,1fr) 36px!important}.profile-page #myGroupsList .my-group-thumb{width:42px!important;height:42px!important}.profile-page #myGroupsList .my-group-item h3{font-size:13px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.profile-page header .nav #openMyGroups.nav-profile-trigger{font-size:0!important;width:38px!important;min-width:38px!important;max-width:38px!important;overflow:hidden!important;position:static!important;flex:none!important;padding:0!important}
+.profile-page header .nav #openMyGroups.nav-profile-trigger::after{content:""!important;display:block!important;width:19px;height:19px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21v-2a8 8 0 0 1 16 0v2'/%3E%3C/svg%3E") center/contain no-repeat}
+.profile-page #gtEditProfile .form-row{grid-template-columns:minmax(0,1fr)!important;display:grid!important}.profile-page #gtEditProfile input,.profile-page #gtEditProfile select,.profile-page #gtEditProfile textarea{min-width:0!important;max-width:100%!important}
+}
+</style>
+<style id="gt-profile-alignment-v2">
+.profile-page #myGroupsModal{display:block!important;width:100%!important;box-sizing:border-box!important;min-height:0!important;justify-content:center!important}
+.profile-page #myGroupsModal .modal-box{position:relative!important;inset:auto!important;transform:none!important;margin:0 auto!important;width:100%!important;box-sizing:border-box!important}
+.profile-page .gt-new-panel:has(#gtShareProfile){padding:0!important;overflow:hidden!important;box-shadow:none!important}
+.profile-page .gt-new-panel:has(#gtShareProfile) .gt-profile-card{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.profile-page .gt-new-panel .gt-profile-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:0!important;width:100%!important;text-align:center!important}
+.profile-page .gt-new-panel .gt-profile-stat{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:14px 4px!important;min-width:0!important;text-align:center!important}
+.profile-page .gt-new-panel .gt-profile-about{padding:16px 20px!important;margin:0!important;min-height:0!important}
+.profile-page .gt-profile-about:has(p:empty):not(:has(.gt-profile-socials a)) h3,.profile-page .gt-profile-about p:empty,.profile-page .gt-profile-socials:empty{display:none!important}
+.profile-page .gt-new-panel .gt-profile-socials:not(:empty){display:flex!important;margin:8px 0!important}
+.profile-page #gtShareProfile{display:inline-flex!important;position:static!important;width:auto!important;min-height:32px!important;background:#e8f8ef!important;color:#128c7e!important;padding:6px 12px!important}
+.profile-page .gt-new-panel:has(#gtShareProfile)>h2{margin:0!important;padding:12px 20px!important;font-size:19px!important;border-top:1px solid #e8f0eb}
+.gt-heading-icon{width:19px;height:19px;vertical-align:middle;color:#128c7e;flex:none}
+.profile-page #myGroupsList .my-group-actions button svg{stroke:currentColor!important;visibility:visible!important;opacity:1!important}
+.profile-page #myGroupsList .my-group-item .gt-inline-edit{grid-column:1/-1!important;min-width:0!important}
+@media(max-width:620px){.profile-page .gt-new-panel .gt-profile-about{padding:12px!important}.profile-page .gt-new-panel:has(#gtShareProfile)>h2{padding:12px!important;font-size:16px!important}.profile-page .gt-profile-stat span{overflow-wrap:anywhere!important}.profile-page .gt-profile-avatar-wrap{margin:-43px auto 10px!important}.profile-page .gt-profile-avatar-wrap .gt-profile-avatar{margin:0!important}}
+</style>
+<style id="gt-avatar-hard-limit-final">
+html body header .nav .nav-right button#openMyGroups{position:relative!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;padding:0!important;border-radius:50%!important;overflow:hidden!important;contain:size layout paint!important;box-sizing:border-box!important;align-items:center!important;justify-content:center!important;font-size:23px!important;line-height:1!important;gap:0!important}
+html body header .nav .nav-right button#openMyGroups img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important}
+html body header .nav .nav-right button#openMyGroups::before,html body header .nav .nav-right button#openMyGroups::after{content:none!important;display:none!important}
+@media(max-width:620px){html body header .nav .nav-right button#openMyGroups{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex-basis:38px!important;font-size:21px!important}}
+</style>
+<style id="gt-avatar-alignment-final">
+html body header .nav .nav-right{align-items:center!important;flex-direction:row!important;gap:12px!important}
+html body header .nav .nav-right button#openMyGroups{align-self:center!important;inset:auto!important;transform:none!important;margin:0!important;vertical-align:middle!important}
+html body header .nav .nav-right button#openAdd{align-self:center!important;margin:0!important;}
+</style>
+<style id="gt-stable-account-slot">
+html body header .nav .nav-right .gt-account-slot{--gt-account-size:42px;position:relative!important;display:grid!important;place-items:center!important;width:var(--gt-account-size)!important;height:var(--gt-account-size)!important;flex:0 0 var(--gt-account-size)!important;align-self:center!important;contain:size layout!important;margin:0!important;padding:0!important}
+html body header .nav .nav-right .gt-account-slot button:is(#openAuth,#openMyGroups){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;transition:none!important;border-radius:50%!important;overflow:hidden!important;align-items:center!important;justify-content:center!important;line-height:1!important;font-size:23px!important;box-sizing:border-box!important}
+html body header .nav .nav-right .gt-account-slot #openAuth{font-size:0!important}
+html body header .nav .nav-right .gt-account-slot #openAuth::after{content:'👤'!important;font-size:21px!important;line-height:1!important}
+html body header .nav .nav-right .gt-account-slot button[style*="display:none"],html body header .nav .nav-right .gt-account-slot button[style*="display: none"]{display:none!important}
+@media(max-width:620px){html body header .nav .nav-right .gt-account-slot{--gt-account-size:38px}html body header .nav .nav-right .gt-account-slot #openMyGroups{font-size:21px!important}}
+</style>
 </head>
 <body>
-<header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">👤 Anmelden</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></header>
+<header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><div class="gt-account-slot"><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">👤 Anmelden</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></div></header>
 <section class="hero"><h2>Finde deine <span>WhatsApp Community</span></h2><p>Entdecke WhatsApp- und Telegram-Gruppen aus Deutschland, USA, Spanien, Australien und England. Filtere nach Land und Kategorie und teile Gruppen direkt mit Freunden.</p><div class="search-box"><input id="search" type="search" placeholder="Gruppen nach Name, Thema oder Tag suchen..."><div class="search-icon">🔎</div></div><div class="stats"><div class="stat">📚 <strong id="totalGroups">0</strong> Gruppen</div><div class="stat">⭐ Ranking nach Stimmen</div><div class="stat">📱 Responsive Verzeichnis</div></div></section>
 <main class="container">
 
@@ -1518,12 +1701,13 @@ function setupNewProfiles(){
    trigger.setAttribute('aria-label','Profilmenü');
    trigger.title='Profilmenü';
    const fallback=()=>{trigger.textContent='👤'};
-   fallback();
    const raw=currentUser?.user_metadata?.avatar_data||'';
    let photo='';
    if(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw))photo=raw;
    else {try{const u=new URL(raw);if(u.protocol==='https:'&&!u.username&&!u.password)photo=u.href}catch{}}
-   if(photo){const img=document.createElement('img');img.alt='';img.className='gt-nav-profile-photo';img.width=42;img.height=42;img.style.cssText='position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important';img.onerror=()=>{if(img.parentNode===trigger)fallback()};trigger.replaceChildren(img);img.src=photo;}
+   if(photo && trigger.querySelector('img')?.getAttribute('src')===photo)return;
+   if(!photo){fallback();return;}
+   if(photo){const img=document.createElement('img');img.alt='';img.className='gt-nav-profile-photo';img.width=42;img.height=42;img.style.cssText='position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important';img.onerror=()=>{if(img.parentNode===trigger)fallback()};img.onload=()=>{if((currentUser?.user_metadata?.avatar_data||'')===raw)trigger.replaceChildren(img)};img.src=photo;}
  };
  db?.auth.onAuthStateChange(()=>setTimeout(navRender,0));navRender();const menu=document.createElement('div');menu.className='profile-nav-menu';menu.id='profileNavMenu';
  menu.innerHTML='<button data-act="public">👤 Mein Profil</button><button data-act="groups">▰ Meine Gruppen</button><button data-act="edit">⚙ Profil bearbeiten</button><button class="profile-menu-logout" data-act="logout">⇥ Abmelden</button>';$('.nav').append(menu);
@@ -1945,21 +2129,7 @@ window.addEventListener("load",()=>{
   },450);
 });
 </script>
-<style>
-/* Cada plataforma conserva su identidad visual dentro del directorio. */
-.group-card.telegram-card{background:linear-gradient(145deg,#edfaff,#cceeff)!important;border-color:#91d7f3!important;box-shadow:0 5px 13px rgba(34,158,217,.22)!important}
-.group-card.telegram-card:hover{box-shadow:0 8px 18px rgba(34,158,217,.34)!important}
-.group-card.telegram-card .group-image .image-fallback{background:#cceeff!important}
-.group-card.telegram-card .group-category{color:#1689bf!important}
-.platform-card-icon{position:absolute;left:9px;bottom:8px;width:29px;height:29px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#25D366;box-shadow:0 2px 5px rgba(0,0,0,.2);z-index:4}
-.platform-card-icon.telegram{background:#229ED9}
-.platform-card-icon svg{width:23px;height:23px;display:block}
-@media(max-width:620px){.group-card.telegram-card{background:linear-gradient(145deg,#edfaff,#cceeff)!important}.platform-card-icon{left:8px;bottom:7px}}
-/* La descripción siempre es visible, también en teléfonos angostos. */
-.group-card .card-description{display:-webkit-box!important;margin:0 auto 4px;overflow:hidden;color:#397b78;font-size:13px;line-height:1.35;text-align:center;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-@media(max-width:470px){.group-card .card-description{display:-webkit-box!important;flex:0 0 30px!important;min-height:30px!important;margin:0 0 3px!important;font-size:10px!important;text-align:left!important}.group-card .group-tags{flex:0 0 34px!important;height:34px!important;min-height:34px!important}}
-.seo-group-link{color:inherit;text-decoration:none;cursor:pointer}.seo-group-link:hover,.seo-group-link:focus-visible{text-decoration:underline;text-underline-offset:2px}
-</style>
+
 <script>
 /* Añade el color y el icono correcto después de cargar cada tarjeta. */
 (()=>{
@@ -1993,88 +2163,9 @@ window.addEventListener("load",()=>{
 })();
 </script>
 
-<style id="grouptreff-visual-refresh">
-/* Refresh visual no destructivo: mantiene IDs, eventos y estructura de la app. */
-:root{--bg:#f3f7f5;--card:#fff;--card2:#f7faf8;--border:#dce9e1;--text:#183126;--muted:#63776c;--shadow:0 8px 28px rgba(18,67,39,.075)}
-body{background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-header{box-shadow:0 4px 20px rgba(11,80,41,.13)}
-.nav-btn,.category,.country-btn,.page-btn,.vote-btn,.mini-green-btn,.submit{transition:background-color .2s,border-color .2s,box-shadow .2s,transform .2s}
-button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #80d6a1;outline-offset:3px}
-.container{max-width:1240px}
-.country-directory,.categories{scroll-padding:14px}
-.country-btn,.category{border-radius:999px;box-shadow:0 2px 7px rgba(13,64,36,.035)}
-.country-btn:hover,.category:hover{transform:translateY(-1px)}
-.directory-bar select{border:1px solid #d6e7dc;border-radius:12px;box-shadow:0 3px 10px rgba(12,64,36,.035);background-color:#fff;font-weight:600}
-.groups-heading{padding:8px 0 3px}.groups-heading h2{letter-spacing:-.55px;font-weight:800}
-.result-count{background:#e6f6eb;color:#177442;border-radius:999px;padding:6px 11px;font-weight:700}
-.groups-grid{gap:18px}
-.group-card{border-radius:18px!important;border:1px solid #d5e9dc!important;background:#fff!important;box-shadow:0 6px 22px rgba(14,65,35,.09)!important;transition:transform .22s,box-shadow .22s,border-color .22s!important}
-.group-card:hover{transform:translateY(-4px)!important;box-shadow:0 15px 35px rgba(14,65,35,.15)!important;border-color:#9ad8ae!important}
-.group-card.telegram-card{background:#f8fcff!important;border-color:#c8e7f5!important}
-.group-card.telegram-card:hover{border-color:#8bcde9!important;box-shadow:0 15px 35px rgba(34,158,217,.14)!important}
-.group-card .group-image{background:linear-gradient(155deg,#f0fff5,#e5f7ed)!important}
-.group-card.telegram-card .group-image{background:linear-gradient(155deg,#f2fbff,#e3f4ff)!important}
-.group-card .group-image img{transition:transform .25s ease}.group-card:hover .group-image img{transform:scale(1.035)}
-.group-card .group-title{color:#183326;font-weight:800;letter-spacing:-.25px}.group-card .seo-group-link:hover{color:#138144;text-decoration:none}
-.group-card .card-description{color:#65766b!important}
-.group-card .group-category{color:#237c50}
-.group-card .owner-badge{box-shadow:0 3px 12px rgba(15,60,36,.11)}
-.group-card .top-vote{border-radius:999px;background:rgba(255,255,255,.9);padding:5px 8px;box-shadow:0 2px 9px rgba(20,55,35,.08)}
-.group-card .age-badge{border-radius:6px}
-.group-card .group-share:hover{color:#16a34a}
-.pagination{gap:9px}.page-btn{border-radius:11px;font-weight:700}.page-btn:hover{transform:translateY(-2px)}
-.cta{border-radius:22px;box-shadow:0 14px 35px rgba(19,128,64,.13);background:linear-gradient(125deg,#128b46,#16a34a 60%,#15916d)}
-.cta button{border-radius:12px;box-shadow:0 5px 16px rgba(0,0,0,.12)}
-.modal-box{border:1px solid var(--border);box-shadow:0 22px 60px rgba(7,35,20,.22)}
-.dark .group-card{background:#182b23!important;border-color:#2b5340!important}.dark .group-card.telegram-card{background:#152d3a!important;border-color:#27536a!important}
-.dark .group-card .group-title{color:#f5fff9}.dark .group-card .group-image{background:#234333!important}.dark .group-card.telegram-card .group-image{background:#1b4153!important}
-.dark .directory-bar select{background:#1e293b;color:#f8fafc;border-color:#334155}
-@media(max-width:920px){.groups-grid{gap:12px}.groups-heading{padding:4px 0}}
-@media(max-width:620px){.groups-grid{gap:11px!important;padding:0 12px!important}.group-card{border-radius:14px!important}.groups-heading{margin-left:12px!important;margin-right:12px!important}.directory-bar{margin-left:12px!important;margin-right:12px!important}.group-card .group-title{letter-spacing:-.15px}.country-directory,.categories{border-color:#e3ece6}}
-@media(max-width:390px){.groups-grid{gap:8px!important;padding:0 8px!important}}
-@media(prefers-reduced-motion:reduce){.group-card,.group-card .group-image img,.nav-btn,.category,.country-btn,.page-btn{transition:none!important}.group-card:hover,.group-card:hover .group-image img{transform:none!important}}
-</style>
-<style id="grouptreff-forest-header">
-/* GroupTreff · cabecera verde bosque, contraste y botones destacados */
-:root{--header:#075844}
-header,body.dark header{background:linear-gradient(115deg,#063f35 0%,#08634c 58%,#087d5b 100%)!important;border-bottom:1px solid rgba(255,255,255,.14)!important;box-shadow:0 5px 22px rgba(3,52,39,.20)!important;backdrop-filter:none}
-.profile-page>header{background:linear-gradient(115deg,#063f35 0%,#08634c 58%,#087d5b 100%)!important}
-.nav .logo-image{filter:brightness(0) invert(1)}
-.nav .nav-btn:not(.add-btn):not(.nav-profile-trigger),.language-trigger,.mobile-menu-toggle{border:1px solid rgba(255,255,255,.42)!important;background:rgba(255,255,255,.12)!important;color:#fff!important;box-shadow:0 2px 7px rgba(0,0,0,.08);transition:background .2s,transform .2s,box-shadow .2s}
-.nav .nav-btn:not(.add-btn):not(.nav-profile-trigger):hover,.language-trigger:hover,.mobile-menu-toggle:hover{background:rgba(255,255,255,.23)!important;transform:translateY(-1px)}
-.nav .add-btn,.nav.mobile-menu-open .nav-right .add-btn{background:#29db79!important;color:#063b2c!important;border:1px solid #57ee9b!important;font-weight:900!important;box-shadow:0 4px 13px rgba(0,0,0,.20)!important;transition:filter .2s,box-shadow .2s}
-.nav .add-btn:hover{filter:brightness(1.07);box-shadow:0 7px 18px rgba(0,0,0,.25)!important}
-.nav .nav-profile-trigger,.nav #openMyGroups.nav-profile-trigger{background:#fff!important;color:#075844!important;border:1px solid #fff!important;font-weight:900!important}
-.nav-search{border-color:rgba(255,255,255,.45)!important;background:rgba(255,255,255,.13)!important}
-.nav-search input,.nav-search button{color:#fff!important}.nav-search input::placeholder{color:rgba(255,255,255,.82)!important}
-@media(max-width:620px){.nav.mobile-menu-open .nav-right{background:#fff!important}.nav.mobile-menu-open .nav-right .nav-btn:not(.add-btn){color:#075844!important;background:#f3faf6!important;border-color:#d2e8db!important}.nav.mobile-menu-open .nav-right .add-btn{color:#063b2c!important}}
-/* Buscador visible en móviles sin ocultar el acceso ni el menú. */
-@media(max-width:620px){
-  header .nav{height:108px!important;min-height:108px!important;position:relative}
-  header .nav-search{display:flex!important;position:absolute!important;top:59px!important;left:10px!important;right:10px!important;width:auto!important;height:39px!important;transform:none!important;margin:0!important;border-radius:10px!important;z-index:3}
-  header .nav-search input{width:100%;font-size:13px!important}
-  header .nav-search button{flex:0 0 43px}
-  header .nav-right{top:54px!important}
-  header .nav.mobile-menu-open .nav-right{top:54px!important;z-index:150!important}
-}
-@media(min-width:621px) and (max-width:920px){
-  header .nav-search{display:flex!important;position:absolute!important;top:62px!important;left:14px!important;right:14px!important;width:auto!important;transform:none!important;max-width:none!important}
-}
-</style>
-<style id="grouptreff-two-stage-preview">
-#groupPreviewModal{z-index:550}
-.group-preview-box{max-width:420px;min-height:330px;padding:32px 24px;text-align:center;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
-.group-preview-box .close{top:12px;right:12px}
-.preview-votes{position:absolute;right:58px;top:46px;font-size:13px;color:var(--text)}
-.preview-avatar{width:132px;height:132px;position:relative;margin:20px auto 19px;border-radius:50%;background:#e3f7e9;box-shadow:0 7px 22px rgba(15,70,40,.13)}
-.preview-avatar img,.preview-avatar #previewFallback{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.preview-avatar #previewFallback{display:grid;place-items:center;font-size:52px}
-.preview-online{position:absolute;right:2px;bottom:7px;width:17px;height:17px;border:3px solid var(--card);border-radius:50%;background:#22c55e}
-.group-preview-box h2{max-width:100%;margin:0 0 22px;padding:0;font-size:19px;overflow-wrap:anywhere}
-.preview-next{width:min(100%,270px);border:0;border-radius:6px;padding:14px 15px;background:#1dce65;color:white;font-weight:800;box-shadow:0 5px 15px rgba(14,130,62,.14)}
-.preview-next:hover{background:#13ac50}
-@media(max-width:480px){.group-preview-box{min-height:310px;padding:24px 18px}.preview-avatar{width:116px;height:116px}}
-</style>
+
+
+
 
 <script id="grouptreff-two-step-navigation-fix">
 /* Navegación unificada: tarjeta -> vista previa -> ficha completa -> invitación. */
@@ -2275,34 +2366,7 @@ header,body.dark header{background:linear-gradient(115deg,#063f35 0%,#08634c 58%
 })();
 </script>
 
-<style id="gt-adult-image-blur">
-/* Censura preventiva: no se revelan miniaturas adultas sin confirmar 18+. */
-.group-card.gt-adult-image .group-image img,
-.profile-group-card.gt-adult-image .group-image img,
-.my-group-item.gt-adult-image .my-group-thumb,
-body.gt-adult-detail:not(.gt-age-confirmed) .detail-cover img {
-  filter:blur(5px) brightness(.96) !important;
-  transform:scale(1.035);
-  transition:filter .25s ease,transform .25s ease;
-}
-/* Mantener las fotos de adultos borrosas en las tarjetas aun después de confirmar. */
-.group-card.gt-adult-image .group-image>div[role="button"],
-.group-card.gt-adult-image .group-image>a {overflow:hidden}
-body.gt-age-confirmed.gt-adult-detail .detail-cover img {filter:none;transform:none}
 
-/* Bandera visible en la tarjeta, sin interferir con la foto ni los votos. */
-#groupsGrid .group-card .gt-card-country-flag,
-.profile-group-card .gt-card-country-flag{
- position:absolute;right:12px;bottom:8px;z-index:5;
- display:grid;place-items:center;width:30px;height:30px;
- border:2px solid white;border-radius:50%;overflow:hidden;
- background:white;box-shadow:0 2px 7px rgba(0,0,0,.23);pointer-events:none;
-}
-#groupsGrid .group-card .gt-card-country-flag .real-flag,
-.profile-group-card .gt-card-country-flag .real-flag{width:100%;height:100%;border:0;box-shadow:none;border-radius:50%;}
-#groupsGrid .group-card .gt-card-country-flag svg,
-.profile-group-card .gt-card-country-flag svg{width:100%;height:100%;}
-</style>
 <script id="gt-adult-image-blur-script">
 (()=>{
  const isAdult=v=>/\b(?:adult|adulto|erwachsene|18\+)\b|🔞/i.test(String(v||''));
@@ -2361,55 +2425,11 @@ document.addEventListener("error",function(event){
 })();
 </script>
 <script src="https://slimtrade.app/track.php?k=a208e682acc6edf395ca1bb1b146580b"></script>
-<style id="gt-profile-final-layout">
-.profile-page #myGroupsModal .modal-box:has(#gtEditProfile),.profile-page #myGroupsModal .modal-box:has(#gtOwnCount){max-width:760px;background:#fff;padding:20px;box-shadow:none}
-.gt-own-heading{display:flex;align-items:center;justify-content:space-between}.gt-own-heading h2{font-size:18px}.gt-own-heading small{font-weight:400;color:#777;font-size:12px}.gt-own-heading .nav-btn{color:#168577;background:white;border:1px solid #ddd}.profile-page #myGroupsList:not(.profile-cards-grid){display:grid;grid-template-columns:1fr!important;gap:10px;max-height:none;overflow:visible}.profile-page #myGroupsList .my-group-item{display:grid;grid-template-columns:44px minmax(0,1fr) 32px!important;gap:12px;background:#fff;border:1px solid #e2e6e3;border-radius:12px;padding:12px;align-items:center}.profile-page #myGroupsList .my-group-thumb{width:44px;height:44px;background:#e3f4ed;font-size:22px}.profile-page #myGroupsList .my-group-item h3{font-size:14px;font-weight:600;margin:0 0 3px;overflow-wrap:anywhere}.gt-link-state{font-size:11px;margin-bottom:3px}.gt-link-state.active{color:#168577}.gt-link-state.expired{color:#dc2626}.gt-link-state.pending{color:#a16207}.profile-page #myGroupsList .my-group-actions{grid-column:auto;display:flex;flex-direction:column;gap:5px}.profile-page #myGroupsList .my-group-actions button{width:30px;height:29px;padding:0;background:#fff;border:1px solid #e1e7e3;border-radius:8px;font-size:17px}.gt-inline-edit{border-top:1px solid #eee;padding:12px 0!important}.gt-inline-edit .nav-btn{color:#168577;background:white;border:1px solid #ddd;margin-top:8px}.gt-inline-edit h3{margin-bottom:12px!important}.gt-inline-edit .submit{margin-top:10px}.gt-new-panel:has(#gtEditProfile),.gt-new-panel:has(#gtOwnCount){border:0;box-shadow:none;padding:0;margin-bottom:12px}.gt-new-panel:has(#gtEditProfile) .gt-profile-card{margin-bottom:20px}#gtEditProfile h3{font-size:11px;text-transform:uppercase;color:#555;font-weight:500;border-bottom:1px solid #ddd;padding-bottom:12px;margin:22px 0 16px}#gtEditProfile .form-group label{font-size:12px;font-weight:400;color:#555}#gtEditProfile input:not([type=radio]),#gtEditProfile select{border-radius:999px;background:white;border:1px solid #ddd;padding:9px 13px}#gtEditProfile textarea{background:white;border:1px solid #ddd;border-radius:8px}#gtEditProfile .submit{display:block;width:auto;margin:18px 0 0 auto;border-radius:999px;background:#16b76a;padding:12px 18px}.gt-radio-row{display:flex;gap:16px;flex-wrap:wrap}.gt-radio-row label{display:flex;align-items:center;gap:5px}.gt-delete-zone{border:1px solid #e9b8b8;border-radius:10px;padding:14px;margin-top:24px;color:#dc2626}.gt-delete-zone button{display:block;margin:12px 0 0 auto;background:#dc2626;color:white;border:0}.profile-page .profile-group-card{height:330px!important}.profile-page .profile-group-card .group-content{padding-bottom:9px!important;height:156px!important}.profile-page .profile-group-card .gt-footer-vote-slot .top-vote{position:static!important;background:transparent!important;box-shadow:none!important;color:#16a34a!important;padding:0!important}.profile-page #myGroupsList.profile-cards-grid{gap:20px;max-height:none;overflow:visible}.profile-page .profile-group-card .group-image{flex-shrink:0}@media(max-width:760px){.profile-page .profile-group-card{height:320px!important}}@media(max-width:470px){.profile-page .profile-group-card{height:302px!important}.profile-page #myGroupsList.profile-cards-grid{gap:10px}.profile-page #myGroupsModal .modal-box:has(#gtEditProfile),.profile-page #myGroupsModal .modal-box:has(#gtOwnCount){padding:14px}}
-</style>
-<style id="gt-mobile-profile-fix">
-.profile-page #myGroupsList .my-group-item .my-group-actions{display:flex!important;flex-direction:column!important;grid-column:3!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:36px!important;min-width:0!important;margin:0!important;padding:0!important}
-.profile-page #myGroupsList .my-group-item .my-group-actions button{position:static!important;transform:none!important;display:flex!important;align-items:center!important;justify-content:center!important;width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;max-width:34px!important;padding:0!important;margin:0!important;border:1px solid #e1e7e3!important;border-radius:9px!important;background:#fff!important;box-shadow:none!important;font-size:0!important;overflow:hidden!important;flex:none!important}
-.profile-page #myGroupsList .my-group-actions button::before,.profile-page #myGroupsList .my-group-actions button::after{content:none!important;display:none!important}
-.profile-page #myGroupsList .my-group-actions button svg{display:block!important;width:17px!important;height:17px!important;flex:none!important;pointer-events:none}
-.profile-page #myGroupsList .my-group-actions .edit-own-group{color:#168577!important}.profile-page #myGroupsList .my-group-actions .delete-own-group{color:#dc2626!important}
-.profile-page #myGroupsList .my-group-item{grid-template-columns:44px minmax(0,1fr) 36px!important;min-width:0!important;width:100%!important;overflow:hidden!important}.profile-page #myGroupsList .my-group-thumb{border-radius:50%!important;object-fit:cover!important}
-@media(max-width:620px){
-.profile-page #myGroupsModal{position:static!important;display:block!important;min-height:0!important;height:auto!important;padding:12px 10px 34px!important;align-items:flex-start!important;justify-content:flex-start!important;margin:0!important}
-.profile-page #myGroupsModal .modal-box{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;transform:none!important;margin:0 auto!important;max-height:none!important;height:auto!important;overflow:visible!important;width:100%!important;max-width:100%!important;border-radius:14px!important}
-.profile-page #myGroupsModal .modal-box:has(#gtOwnCount),.profile-page #myGroupsModal .modal-box:has(#gtEditProfile){padding:10px!important}
-.profile-page #myGroupsList .my-group-item{gap:8px!important;padding:9px!important;grid-template-columns:42px minmax(0,1fr) 36px!important}.profile-page #myGroupsList .my-group-thumb{width:42px!important;height:42px!important}.profile-page #myGroupsList .my-group-item h3{font-size:13px!important;white-space:normal!important;overflow-wrap:anywhere!important}
-.profile-page header .nav #openMyGroups.nav-profile-trigger{font-size:0!important;width:38px!important;min-width:38px!important;max-width:38px!important;overflow:hidden!important;position:static!important;flex:none!important;padding:0!important}
-.profile-page header .nav #openMyGroups.nav-profile-trigger::after{content:""!important;display:block!important;width:19px;height:19px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21v-2a8 8 0 0 1 16 0v2'/%3E%3C/svg%3E") center/contain no-repeat}
-.profile-page #gtEditProfile .form-row{grid-template-columns:minmax(0,1fr)!important;display:grid!important}.profile-page #gtEditProfile input,.profile-page #gtEditProfile select,.profile-page #gtEditProfile textarea{min-width:0!important;max-width:100%!important}
-}
-</style>
-<style id="gt-profile-alignment-v2">
-.profile-page #myGroupsModal{display:block!important;width:100%!important;box-sizing:border-box!important;min-height:0!important;justify-content:center!important}
-.profile-page #myGroupsModal .modal-box{position:relative!important;inset:auto!important;transform:none!important;margin:0 auto!important;width:100%!important;box-sizing:border-box!important}
-.profile-page .gt-new-panel:has(#gtShareProfile){padding:0!important;overflow:hidden!important;box-shadow:none!important}
-.profile-page .gt-new-panel:has(#gtShareProfile) .gt-profile-card{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-.profile-page .gt-new-panel .gt-profile-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:0!important;width:100%!important;text-align:center!important}
-.profile-page .gt-new-panel .gt-profile-stat{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:14px 4px!important;min-width:0!important;text-align:center!important}
-.profile-page .gt-new-panel .gt-profile-about{padding:16px 20px!important;margin:0!important;min-height:0!important}
-.profile-page .gt-profile-about:has(p:empty):not(:has(.gt-profile-socials a)) h3,.profile-page .gt-profile-about p:empty,.profile-page .gt-profile-socials:empty{display:none!important}
-.profile-page .gt-new-panel .gt-profile-socials:not(:empty){display:flex!important;margin:8px 0!important}
-.profile-page #gtShareProfile{display:inline-flex!important;position:static!important;width:auto!important;min-height:32px!important;background:#e8f8ef!important;color:#128c7e!important;padding:6px 12px!important}
-.profile-page .gt-new-panel:has(#gtShareProfile)>h2{margin:0!important;padding:12px 20px!important;font-size:19px!important;border-top:1px solid #e8f0eb}
-.gt-heading-icon{width:19px;height:19px;vertical-align:middle;color:#128c7e;flex:none}
-.profile-page #myGroupsList .my-group-actions button svg{stroke:currentColor!important;visibility:visible!important;opacity:1!important}
-.profile-page #myGroupsList .my-group-item .gt-inline-edit{grid-column:1/-1!important;min-width:0!important}
-@media(max-width:620px){.profile-page .gt-new-panel .gt-profile-about{padding:12px!important}.profile-page .gt-new-panel:has(#gtShareProfile)>h2{padding:12px!important;font-size:16px!important}.profile-page .gt-profile-stat span{overflow-wrap:anywhere!important}.profile-page .gt-profile-avatar-wrap{margin:-43px auto 10px!important}.profile-page .gt-profile-avatar-wrap .gt-profile-avatar{margin:0!important}}
-</style>
 
-<style id="gt-avatar-hard-limit-final">
-html body header .nav .nav-right button#openMyGroups{position:relative!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;padding:0!important;border-radius:50%!important;overflow:hidden!important;contain:size layout paint!important;box-sizing:border-box!important;align-items:center!important;justify-content:center!important;font-size:23px!important;line-height:1!important;gap:0!important}
-html body header .nav .nav-right button#openMyGroups img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important}
-html body header .nav .nav-right button#openMyGroups::before,html body header .nav .nav-right button#openMyGroups::after{content:none!important;display:none!important}
-@media(max-width:620px){html body header .nav .nav-right button#openMyGroups{width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;min-height:38px!important;max-height:38px!important;flex-basis:38px!important;font-size:21px!important}}
-</style>
-<style id="gt-avatar-alignment-final">
-html body header .nav .nav-right{align-items:center!important;flex-direction:row!important;gap:12px!important}
-html body header .nav .nav-right button#openMyGroups{align-self:center!important;inset:auto!important;transform:none!important;margin:0!important;vertical-align:middle!important}
-html body header .nav .nav-right button#openAdd{align-self:center!important;margin:0!important;}
-</style>
+
+
+
+
+
 </body>
 </html>
