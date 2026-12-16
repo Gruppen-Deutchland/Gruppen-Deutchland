@@ -1084,9 +1084,14 @@ html body header .nav .nav-right .gt-account-slot #openMyGroups:has(img.gt-nav-p
 html body header .nav .nav-right .gt-account-slot #openMyGroups:has(img.gt-nav-profile-photo)::after{content:none!important;display:none!important}
 html body header .nav .nav-right .gt-account-slot #openMyGroups:has(img.gt-nav-profile-photo){font-size:0!important;background:#fff!important}
 </style>
+<style id="gt-account-icon-only">
+html body header .nav .nav-right .gt-account-slot #openAuth{font-size:0!important;color:transparent!important;display:grid;place-items:center!important}
+html body header .nav .nav-right .gt-account-slot #openAuth::before{content:none!important;display:none!important}
+html body header .nav .nav-right .gt-account-slot #openAuth::after{content:"👤"!important;display:block!important;font-size:21px!important;color:#fff!important;line-height:1!important;background:none!important;mask:none!important;width:auto!important;height:auto!important}
+</style>
 </head>
 <body>
-<header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><div class="gt-account-slot"><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">👤 Anmelden</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></div></header>
+<header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><div class="gt-account-slot"><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">👤</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></div></header>
 <section class="hero"><h2>Finde deine <span>WhatsApp Community</span></h2><p>Entdecke WhatsApp- und Telegram-Gruppen aus Deutschland, USA, Spanien, Australien und England. Filtere nach Land und Kategorie und teile Gruppen direkt mit Freunden.</p><div class="search-box"><input id="search" type="search" placeholder="Gruppen nach Name, Thema oder Tag suchen..."><div class="search-icon">🔎</div></div><div class="stats"><div class="stat">📚 <strong id="totalGroups">0</strong> Gruppen</div><div class="stat">⭐ Ranking nach Stimmen</div><div class="stat">📱 Responsive Verzeichnis</div></div></section>
 <main class="container">
 
@@ -1715,7 +1720,8 @@ function setupNewProfiles(){
    else {try{const u=new URL(raw);if(u.protocol==='https:'&&!u.username&&!u.password)photo=u.href}catch{}}
    if(photo && trigger.querySelector('img')?.getAttribute('src')===photo)return;
    if(!photo){fallback();return;}
-   if(photo){const img=document.createElement('img');img.alt='';img.className='gt-nav-profile-photo';img.width=42;img.height=42;img.style.cssText='position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important';img.onerror=()=>{if(img.parentNode===trigger)fallback()};img.onload=()=>{if((currentUser?.user_metadata?.avatar_data||'')===raw)trigger.replaceChildren(img)};img.src=photo;}
+   fallback();
+   if(photo){const img=document.createElement('img');img.alt='';img.className='gt-nav-profile-photo';img.width=42;img.height=42;img.style.cssText='position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;border-radius:50%!important';img.onerror=()=>{if((currentUser?.user_metadata?.avatar_data||'')===raw)fallback()};img.onload=()=>{if((currentUser?.user_metadata?.avatar_data||'')===raw)trigger.replaceChildren(img)};img.src=photo;}
  };
  db?.auth.onAuthStateChange(()=>setTimeout(navRender,0));navRender();const menu=document.createElement('div');menu.className='profile-nav-menu';menu.id='profileNavMenu';
  menu.innerHTML='<button data-act="public">👤 Mein Profil</button><button data-act="groups">▰ Meine Gruppen</button><button data-act="edit">⚙ Profil bearbeiten</button><button class="profile-menu-logout" data-act="logout">⇥ Abmelden</button>';$('.nav').append(menu);
@@ -2024,7 +2030,7 @@ loadGroups();
     if(!window.gtSeoConfig) document.title = lang.title;
     const set = (selector, value) => { const element = document.querySelector(selector); if(element) element.textContent = value; };
     const placeholder = (selector, value) => { const element = document.querySelector(selector); if(element) element.placeholder = value; };
-    set("#openAuth", lang.login); if(!window.gtSeoConfig) set(".groups-heading h2", lang.heading);
+    document.getElementById("openAuth")?.setAttribute("aria-label", lang.login); if(!window.gtSeoConfig) set(".groups-heading h2", lang.heading);
     set(".cta h2", lang.addTitle); set(".cta p", lang.addText); set("#openAdd2", lang.add);
     set("#authModal h2", lang.authTitle); set("#authModal .modal-sub", lang.authText);
     placeholder("#navSearchInput", lang.search); placeholder("#loginForm input[type=password]", lang.password);
