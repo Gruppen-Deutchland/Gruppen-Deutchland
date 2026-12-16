@@ -1568,7 +1568,7 @@ async function persistRemoteGroupImage(imageUrl){
   if(source.startsWith(`${SUPABASE_URL}/storage/v1/object/public/group-images/`))return source;
   try{
     const response=await fetch(`${GROUPTREFF_URL}g/photo`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image_url:source}),cache:"no-store"});
-    if(!response.ok)throw new Error("image fetch failed");
+    if(!response.ok){const detail=await response.json().catch(()=>({}));throw new Error(detail.error||`IMAGE_HTTP_${response.status}`); }
     const blob=await response.blob();
     if(!blob.type.startsWith("image/")||blob.size>8*1024*1024)throw new Error("invalid image");
     const ext=(blob.type.split("/")[1]||"jpg").replace(/[^a-z0-9]/gi,"")||"jpg";
@@ -1579,6 +1579,7 @@ async function persistRemoteGroupImage(imageUrl){
     return cleanImageUrl(db.storage.from(IMAGE_BUCKET).getPublicUrl(path)?.data?.publicUrl)||"";
   }catch(error){
     console.warn("GroupTreff: Das externe Gruppenbild konnte nicht dauerhaft gespeichert werden.",error);
+    if(document.getElementById("addModal")?.classList.contains("active")) throw new Error(`Gruppenfoto: ${error.message||"IMAGE_STORAGE_FAILED"}`);
     return "";
   }
 }
