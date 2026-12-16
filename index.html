@@ -1120,6 +1120,12 @@ html body header .nav #profileNavMenu.active{display:block!important;visibility:
 html body header,html body header .nav{overflow:visible!important}
 @media(max-width:760px){html body header .nav,html body.profile-page header .nav{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:10px 12px!important;padding:12px!important;min-height:104px!important;height:auto!important}html body header .nav .logo,html body.profile-page header .nav .logo{font-size:20px!important}html body header .nav .nav-right .gt-account-slot{width:140px!important;flex-basis:140px!important}html body header .nav .nav-right .gt-account-slot button#openMyGroups{width:140px!important;max-width:140px!important}html body header .nav .nav-right #openAdd{padding:8px 10px!important;font-size:11px!important}}
 </style>
+
+<style id="gt-profile-touch-fix">
+#openMyGroups, #openMyGroups * { -webkit-tap-highlight-color: transparent !important; }
+#openMyGroups:focus:not(:focus-visible), #openMyGroups:active { outline: none !important; box-shadow: none !important; }
+#openMyGroups:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+</style>
 </head>
 <body>
 <header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><div class="gt-account-slot"><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">Login</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></div></header>
