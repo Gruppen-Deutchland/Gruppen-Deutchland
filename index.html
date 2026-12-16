@@ -1114,7 +1114,10 @@ html body header .nav .nav-right .gt-account-slot button#openMyGroups .gt-header
 html body header .nav .nav-right .gt-account-slot button#openMyGroups .gt-header-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:12px;font-weight:800}
 html body header .nav .nav-right .gt-account-slot button#openMyGroups .gt-header-arrow{color:#9ca3af;font-size:13px}
 html body header .nav .nav-right .gt-account-slot button#openMyGroups .gt-header-avatar img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
-html body header .nav .profile-nav-menu{top:100%!important;right:18px!important}
+html body header .nav .profile-nav-menu{position:absolute!important;top:100%!important;right:18px!important;z-index:1000!important}
+@media(max-width:920px){html body header .nav .profile-nav-menu{position:absolute!important;top:100%!important;right:12px!important;max-width:calc(100vw - 24px)!important}}
+html body header .nav #profileNavMenu.active{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html body header,html body header .nav{overflow:visible!important}
 @media(max-width:760px){html body header .nav,html body.profile-page header .nav{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:10px 12px!important;padding:12px!important;min-height:104px!important;height:auto!important}html body header .nav .logo,html body.profile-page header .nav .logo{font-size:20px!important}html body header .nav .nav-right .gt-account-slot{width:140px!important;flex-basis:140px!important}html body header .nav .nav-right .gt-account-slot button#openMyGroups{width:140px!important;max-width:140px!important}html body header .nav .nav-right #openAdd{padding:8px 10px!important;font-size:11px!important}}
 </style>
 </head>
