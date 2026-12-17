@@ -1126,6 +1126,9 @@ html body header,html body header .nav{overflow:visible!important}
 #openMyGroups:focus:not(:focus-visible), #openMyGroups:active { outline: none !important; box-shadow: none !important; }
 #openMyGroups:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
 </style>
+<style>
+* { -webkit-tap-highlight-color: transparent !important; }
+</style>
 </head>
 <body>
 <header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><div class="gt-account-slot"><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">Login</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></div></header>
@@ -1152,7 +1155,7 @@ html body header,html body header .nav{overflow:visible!important}
 </div>
 
 </footer>
-<div class="modal" id="addModal"><div class="modal-box"><button class="close" data-close="addModal">×</button><h2>➕ Gruppe hinzufügen</h2><p class="modal-sub">Neue Gruppen werden zur Prüfung gespeichert und nach Freigabe veröffentlicht.</p><div class="notice" id="addNotice"></div><form id="addForm"><div class="metadata-preview" id="publishMetadataPreview" style="display:none;margin:0 0 15px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--card2);"><div style="display:flex;align-items:center;gap:12px;"><img id="publishMetadataImage" alt="Gruppenfoto" style="width:76px;height:76px;object-fit:cover;border-radius:12px;background:var(--border);display:none;"><div id="publishMetadataFallback" style="width:76px;height:76px;border-radius:12px;background:var(--border);display:grid;place-items:center;font-size:30px;">💬</div><div style="min-width:0;flex:1;"><strong id="publishMetadataName" style="display:block;overflow-wrap:anywhere;">Gruppenname</strong><span id="publishMetadataStatus" class="small">Link einfügen, um Name und Foto automatisch zu laden.</span></div></div></div><div class="form-row"><div class="form-group"><label>Plattform *</label><select name="platform" required><option>WhatsApp</option><option>Telegram</option></select></div><div class="form-group"><label>Land *</label><div style="display:flex;align-items:center;gap:9px"><span id="countrySelectFlag"></span><select name="country" id="countrySelect" required><option value="DE">Deutschland</option><option value="US">USA</option><option value="ES">Spanien</option><option value="AU">Australien</option><option value="GB">England</option></select></div></div></div><div class="form-group"><label>Kategorie *</label><select name="category" required><option value="Adult">🔞 Adult</option><option value="Alle">✨ Alle</option><option value="Singles">💘 Singles</option><option value="Freundschaft">🤝 Freundschaft</option><option value="Gaming">🎮 Gaming</option><option value="Freizeit">🎉 Freizeit</option><option value="Reisen">🌍 Reisen</option><option value="Musik">🎵 Musik</option><option value="Lernen">📚 Lernen</option><option value="Jobs">💼 Jobs</option><option value="Community">💬 Community</option><option value="Andere">📁 Andere</option></select></div><div class="form-group"><label>Einladungslink *</label><input name="invite_url" type="url" required placeholder="https://chat.whatsapp.com/... oder https://t.me/..."></div><div class="form-group"><label>Beschreibung</label><textarea name="description" maxlength="500" placeholder="Beschreibe deine Gruppe..."></textarea></div><div class="form-group"><label>Tags</label><input name="tags" placeholder="chat, deutschland, freunde"></div><button class="submit" type="submit">Anfrage senden</button></form></div></div>
+<div class="modal" id="addModal"><div class="modal-box"><button class="close" data-close="addModal">×</button><h2>➕ Gruppe hinzufügen</h2><p class="modal-sub">Neue Gruppen werden zur Prüfung gespeichert und nach Freigabe veröffentlicht.</p><div class="notice" id="addNotice"></div><form id="addForm"><div class="metadata-preview" id="publishMetadataPreview" style="display:none;margin:0 0 15px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--card2);"><div style="display:flex;align-items:center;gap:12px;"><img id="publishMetadataImage" alt="Gruppenfoto" style="width:76px;height:76px;object-fit:cover;border-radius:12px;background:var(--border);display:none;"><div id="publishMetadataFallback" style="width:76px;height:76px;border-radius:12px;background:var(--border);display:grid;place-items:center;font-size:30px;">💬</div><div style="min-width:0;flex:1;"><strong id="publishMetadataName" style="display:block;overflow-wrap:anywhere;">Gruppenname</strong><span id="publishMetadataStatus" class="small">Link einfügen, um Name und Foto automatisch zu laden.</span></div></div></div><div class="form-row"><div class="form-group"><label>Plattform *</label><select name="platform" required><option>WhatsApp</option><option>Telegram</option></select></div><div class="form-group"><label>Land *</label><div style="display:flex;align-items:center;gap:9px"><span id="countrySelectFlag"></span><select name="country" id="countrySelect" required><option value="DE">Deutschland</option><option value="US">USA</option><option value="ES">Spanien</option><option value="AU">Australien</option><option value="GB">England</option></select></div></div></div><div class="form-group"><label>Kategorie *</label><select name="category" required><option value="Adult">🔞 Adult</option><option value="Alle">✨ Alle</option><option value="Singles">💘 Singles</option><option value="Freundschaft">🤝 Freundschaft</option><option value="Gaming">🎮 Gaming</option><option value="Freizeit">🎉 Freizeit</option><option value="Reisen">🌍 Reisen</option><option value="Musik">🎵 Musik</option><option value="Lernen">📚 Lernen</option><option value="Jobs">💼 Jobs</option><option value="Community">💬 Community</option><option value="Andere">📁 Andere</option></select></div><div class="form-group"><label>Einladungslink *</label><input name="invite_url" type="url" required placeholder="https://chat.whatsapp.com/... oder https://t.me/..."></div><div class="form-group"><label>Beschreibung * (mindestens 50 Wörter)</label><textarea name="description" required maxlength="2000" placeholder="Beschreibe deine Gruppe mit mindestens 50 Wörtern..."></textarea><div class="small" id="gtWordCount" aria-live="polite">0 / 50 Wörter</div></div><div class="form-group"><label>Hashtags * (mindestens 1)</label><input name="tags" required placeholder="#chat, #deutschland, #freunde"></div><button class="submit" type="submit">Anfrage senden</button></form></div></div>
 <div class="modal" id="authModal"><div class="modal-box auth-modal-box"><button class="close" data-close="authModal">×</button><h2>👤 Dein GroupTreff-Konto</h2><p class="modal-sub">Ein Konto ist optional. Melde dich an, wenn du deine eingereichten Gruppen später verwalten möchtest.</p><div class="auth-tabs"><button class="auth-tab active" id="loginTab" type="button">Login</button><button class="auth-tab" id="registerTab" type="button">Sign up</button></div><div class="notice" id="authNotice"></div><form id="loginForm"><div class="form-group"><label>E-Mail *</label><input name="email" type="email" autocomplete="email" required placeholder="name@email.de"></div><div class="form-group"><label>Passwort *</label><input name="password" type="password" autocomplete="current-password" required placeholder="Dein Passwort"></div><button class="submit" type="submit">Login</button></form><form id="registerForm" style="display:none"><div class="form-group"><label>Benutzername *</label><input name="username" minlength="2" maxlength="30" required placeholder="z. B. MaxBerlin"></div><div class="form-group"><label>E-Mail *</label><input name="email" type="email" autocomplete="email" required placeholder="name@email.de"></div><div class="form-row"><div class="form-group"><label>Passwort *</label><input name="password" type="password" minlength="6" autocomplete="new-password" required></div><div class="form-group"><label>Wiederholen *</label><input name="password_confirm" type="password" minlength="6" autocomplete="new-password" required></div></div><button class="submit" type="submit">Sign up</button></form></div></div>
 <div class="modal" id="myGroupsModal"><div class="modal-box my-groups-box"><button class="close" data-close="myGroupsModal">×</button><div class="profile-identity"><div class="profile-avatar-wrap"><div class="profile-avatar" id="profileAvatar">👤</div><label class="profile-avatar-edit" for="profileAvatarInput" title="Profilfoto ändern">✎</label><input id="profileAvatarInput" type="file" accept="image/*" hidden></div><div><h2>👤 Mein Profil</h2><p class="modal-sub" id="profileEmail"></p></div></div><div class="my-groups-head"><div><p class="modal-sub">Hier siehst du deine veröffentlichten Gruppen und kannst abgelaufene Links aktualisieren.</p></div><button class="mini-green-btn" id="refreshMyGroups" type="button">↻ Aktualisieren</button></div><div class="notice" id="myGroupsNotice"></div><div class="my-groups-list" id="myGroupsList"><div class="my-group-empty">Deine Gruppen werden geladen…</div></div></div></div>
 <div class="modal" id="groupPreviewModal" role="dialog" aria-modal="true" aria-labelledby="previewTitle"><div class="modal-box group-preview-box"><button class="close" type="button" data-close="groupPreviewModal" aria-label="Schließen">×</button><div class="preview-votes" id="previewVotes">+0</div><div class="preview-avatar"><img id="previewImage" alt="Gruppenbild"><span id="previewFallback">💬</span><i class="preview-online" aria-hidden="true"></i></div><h2 id="previewTitle">Gruppe</h2><button class="preview-next" id="previewNext" type="button">Jetzt dem Chat beitreten</button></div></div>
@@ -1440,7 +1443,7 @@ render=function(){
   $("#totalGroups").textContent=state.groups.length;
   $("#resultCount").textContent=`${list.length} Gruppen · Seite ${state.page} von ${pages}`;
   $("#groupsGrid").innerHTML=visible.length?visible.map(g=>{
-    if(window.gtSeoIsAdult?.(g.gtSeoRaw||g) && localStorage.getItem("gt-adult-confirmed")!=="yes")return `<article class="group-card"><div class="group-content"><p>Gruppe ab 18 – Altersbestätigung erforderlich.</p><p>${esc(g.platform||"Community")} · ${esc(String(g.created_at||"").slice(0,10))} · Nr. ${esc(shortGroupId(g.id))}</p></div></article>`;
+    if((normalizeCategory(g.category||"Community")==="Adult" || window.gtSeoIsAdult?.(g.gtSeoRaw||g)) && localStorage.getItem("gt-adult-confirmed")!=="yes")return `<article class="group-card"><div class="group-image"><div role="presentation" style="width:128px;height:128px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#e1f4e8;font-size:40px">🔞</div><span class="gt-card-country-flag">${countryFlagSvg(g.country||"DE",true)}</span></div><div class="group-content"><span class="group-title">${esc(g.platform==='Telegram'?'Telegram':'WhatsApp')} Gruppe ab 18</span><p class="group-description">Community für Erwachsene. Altersbestätigung erforderlich.</p><button type="button" class="category" data-gt-seo-age="yes">18+ bestätigen</button><div class="group-card-footer"><span>Nr. ${esc(shortGroupId(g.id))}</span><span class="age-badge">🔞 Adult</span></div></div></article>`;
     const votes=+g.votes_count||0,tags=Array.isArray(g.tags)?g.tags:[],category=normalizeCategory(g.category||"Community"),adult=category==="Adult",ownerRaw=String(g.owner_name||g.author_name||g.submitted_by||"").trim(),ownerKey=ownerRaw.normalize("NFD").replace(/[^\p{L}\p{N}]/gu,"").toLowerCase(),owner=/^(gast|guest|invitado)?$/.test(ownerKey)?"":ownerRaw;
     let date="";try{date=g.created_at?new Intl.DateTimeFormat("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(g.created_at)):""}catch{}
     const platform=String(g.platform||"WhatsApp");
@@ -1671,6 +1674,8 @@ async function groupPublishMetadata(inviteUrl,{retry=true}={}){
   }
   throw new Error(`Der echte Gruppenname konnte nicht geladen werden. WhatsApp/Telegram blockiert möglicherweise den Abruf. ${problems.slice(-1).join(' | ').slice(0,140)}`);
 }
+function gtDescriptionWords(value){return (String(value||'').match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)||[]).filter(w=>/\p{L}/u.test(w)).length;}
+function gtPublishTags(value){return [...new Set(String(value||'').split(/[,;\s#]+/u).map(t=>t.trim()).filter(t=>/[\p{L}\p{N}]/u.test(t)))].slice(0,10);}
 function setupProfilePublishing(){
   const form=$("#addForm");
   const inviteInput=form.querySelector('[name="invite_url"]');
@@ -1698,9 +1703,20 @@ function setupProfilePublishing(){
   const addModalSubtitle=$("#addModal .modal-sub");
   if(addModalSubtitle)addModalSubtitle.textContent="Neue Gruppen werden zur Prüfung gespeichert und nach Freigabe veröffentlicht. Du kannst auch anonym veröffentlichen – ein Konto ist nicht erforderlich.";
   form.querySelector('[name="platform"]')?.closest(".form-group")?.remove();
-  form.querySelector('[name="description"]')?.closest(".form-group")?.querySelector("label")?.replaceChildren("Beschreibung (optional)");
+  const descriptionInput=form.querySelector('[name="description"]');
   const tagsInput=form.querySelector('[name="tags"]');
-  if(tagsInput){tagsInput.closest(".form-group")?.querySelector("label")?.replaceChildren("Hashtags (optional)");tagsInput.placeholder="#chat, #deutschland, #freunde";}
+  function updateRequirements(){
+    const count=gtDescriptionWords(descriptionInput.value);
+    const counter=document.getElementById('gtWordCount');
+    counter.textContent=count+' / 50 Wörter'+(count>=50?' ✓':'');
+    counter.style.color=count>=50?'#15803d':'';
+    descriptionInput.setCustomValidity(count<50?'Bitte schreibe mindestens 50 Wörter.':'');
+    tagsInput.setCustomValidity(gtPublishTags(tagsInput.value).length?'':'Bitte gib mindestens einen Hashtag ein.');
+  }
+  descriptionInput.addEventListener('input',updateRequirements);
+  tagsInput.addEventListener('input',updateRequirements);
+  form.addEventListener('reset',()=>setTimeout(updateRequirements,0));
+  updateRequirements();
   if(!form.querySelector("[name=age_restriction]")){
     const age=document.createElement("div");age.className="form-group";age.innerHTML='<label>Altersfreigabe *</label><select name="age_restriction" required><option value="all">Für alle Altersgruppen</option><option value="18+">Nur für Erwachsene (18+)</option></select>';
     form.querySelector("[name=invite_url]").closest(".form-group").insertAdjacentElement("beforebegin",age);
@@ -1716,6 +1732,10 @@ function setupProfilePublishing(){
     notice.textContent="";notice.className="notice";
     button.disabled=true;button.textContent="Gruppe wird gespeichert…";
     try{
+      const description=String(fd.get("description")||"").trim();
+      const tags=gtPublishTags(fd.get("tags"));
+      if(gtDescriptionWords(description)<50)throw new Error("Bitte schreibe mindestens 50 Wörter.");
+      if(!tags.length)throw new Error("Bitte gib mindestens einen Hashtag ein.");
       if(!validGroupInvite(inviteUrl))throw new Error("Bitte gib einen gültigen WhatsApp- oder Telegram-Link ein.");
       const platform=groupPlatform(inviteUrl);
       const meta=await groupPublishMetadata(inviteUrl);
@@ -1724,8 +1744,6 @@ function setupProfilePublishing(){
       button.textContent="Gruppenfoto wird dauerhaft gespeichert…";
       const imageUrl=await persistRemoteGroupImage(meta.image_url);
       if(!imageUrl)throw new Error("Gruppenfoto konnte nicht dauerhaft gespeichert werden.");
-      const description=String(fd.get("description")||"").trim();
-      const tags=String(fd.get("tags")||"").split(",").map(tag=>tag.trim().replace(/^#/,"" )).filter(Boolean).slice(0,10);
       button.textContent="Gruppe wird gespeichert…";
       const groupId=crypto.randomUUID();
       const row={id:groupId,name:finalName.slice(0,80),platform,country:normalizeCountry(fd.get("country")),category:normalizeCategory(fd.get("category")),age_restriction:String(fd.get("age_restriction")),invite_url:inviteUrl,image_url:imageUrl,description,tags,status:"pending",user_id:currentUser?.id||null,owner_name:currentUser?displayName(currentUser):"Gast",owner_avatar:currentUser?.user_metadata?.avatar_data||""};
@@ -2404,7 +2422,7 @@ window.addEventListener("load",()=>{
    if(!blocked)return;
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    const target=category||e.target.closest('button,a,[role="button"]')||card;
-   ask(()=>{if(target?.isConnected)target.click()});
+   ask(()=>{if(target?.matches("[data-gt-seo-age]")){render();return}if(target?.isConnected)target.click()});
  },true);
  yes.addEventListener('click',()=>{
    try{localStorage.setItem('gt-adult-confirmed','yes')}catch{}
