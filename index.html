@@ -993,14 +993,15 @@ header,body.dark header{background:linear-gradient(115deg,#063f35 0%,#08634c 58%
 @media(max-width:480px){.group-preview-box{min-height:310px;padding:24px 18px}.preview-avatar{width:116px;height:116px}}
 </style>
 <style id="gt-adult-image-blur">
+#groupsGrid .gt-cpa-card .group-image img{filter:none!important;opacity:1!important;transform:none!important;}
 /* Censura preventiva: no se revelan miniaturas adultas sin confirmar 18+. */
 body:not(.gt-age-confirmed) #groupPreviewModal.gt-adult-image img#previewImage,
 body:not(.gt-age-confirmed) .gt-recent-item.adult img,
-body:not(.gt-age-confirmed) .group-card.gt-adult-image .group-image img,
+body:not(.gt-age-confirmed) .group-card.gt-adult-image:not(.gt-cpa-card) .group-image img,
 body:not(.gt-age-confirmed) .profile-group-card.gt-adult-image .group-image img,
 body:not(.gt-age-confirmed) .my-group-item.gt-adult-image .my-group-thumb,
 body.gt-adult-detail:not(.gt-age-confirmed) .detail-cover img {
-  filter:blur(18px) brightness(.75) !important;
+  filter:blur(9px) brightness(.9) !important;
   transform:scale(1.035);
   transition:filter .25s ease,transform .25s ease;
 }
@@ -1132,7 +1133,7 @@ html body header,html body header .nav{overflow:visible!important}
 * { -webkit-tap-highlight-color: transparent !important; }
 </style>
 <style id="gt-age-reference-design">
-.gt-age-dialog{position:relative;width:min(500px,100%);border-radius:5px;padding:22px 14px 14px;background:#fff;color:#303030;text-align:left}.gt-age-dialog h2{font-size:19px;margin:0 14px 15px}.gt-age-dialog p{text-align:center;color:#555;margin:0 0 16px}.gt-age-options{grid-template-columns:1fr 1fr;gap:12px}.gt-age-options button{border-radius:5px;font-size:14px;line-height:1.4;padding:10px}.gt-age-options .gt-age-no{background:#dc3044;color:#fff;border:0!important}.gt-age-options .gt-age-yes{background:#1dcc60;color:#fff}#gtAgeClose{position:absolute;right:12px;top:8px;border:0;background:none;color:#777;font-size:25px}.gt-recent-item.adult .gt-recent-photo{overflow:hidden}body:not(.gt-age-confirmed) .gt-recent-item.adult img{filter:blur(18px) brightness(.75)!important}body.gt-age-confirmed .gt-recent-item.adult img{filter:none!important}
+.gt-age-dialog{position:relative;width:min(500px,100%);border-radius:5px;padding:22px 14px 14px;background:#fff;color:#303030;text-align:left}.gt-age-dialog h2{font-size:19px;margin:0 14px 15px}.gt-age-dialog p{text-align:center;color:#555;margin:0 0 16px}.gt-age-options{grid-template-columns:1fr 1fr;gap:12px}.gt-age-options button{border-radius:5px;font-size:14px;line-height:1.4;padding:10px}.gt-age-options .gt-age-no{background:#dc3044;color:#fff;border:0!important}.gt-age-options .gt-age-yes{background:#1dcc60;color:#fff}#gtAgeClose{position:absolute;right:12px;top:8px;border:0;background:none;color:#777;font-size:25px}.gt-recent-item.adult .gt-recent-photo{overflow:hidden}body:not(.gt-age-confirmed) .gt-recent-item.adult img{filter:blur(9px) brightness(.9)!important}body.gt-age-confirmed .gt-recent-item.adult img{filter:none!important}
 </style></head>
 <body>
 <header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><div class="gt-account-slot"><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">Login</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></div></header>
@@ -1462,7 +1463,7 @@ render=function(){
     return `<article class="group-card ${g.link_status==="expired"?"group-expired":""}"><div class="group-image"><div role="button" tabindex="0" aria-label="${esc(g.name)} ansehen">${g.image_url?`<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy"><span class="image-fallback" style="display:none">💬</span>`:`<span class="image-fallback">💬</span>`}</div><span class="gt-card-country-flag" title="${esc(countryInfo(g.country).name)}">${countryFlagSvg(g.country||"DE",true)}</span>${owner?`<div class="owner-badge" title="${esc(owner)}"><span class="owner-dot">●</span><span>${esc(owner)}</span></div>`:""}<button class="top-vote" type="button" data-vote="${esc(g.id)}" title="Für diese Gruppe abstimmen">+${votes}</button>${g.link_status==="expired"?`<span class="expired-label">Link abgelaufen</span>`:`<span class="online-dot" aria-hidden="true"></span>`}</div><div class="group-content"><a class="group-title seo-group-link" href="${esc(groupPageUrl(g))}" title="${esc(g.name)} – Gruppenseite öffnen">${esc(g.name)}</a><div class="group-category"><span>${esc(category)}</span></div><div class="group-tags">${tags.slice(0,4).map(t=>adult?`<span class="small">#${esc(String(t).replace(/^#/,""))}</span>`:`<a class="small" href="/groups/tag/${encodeURIComponent(gtTagKey(t))}">#${esc(String(t).replace(/^#/,""))}</a>`).join("")}</div><div class="group-card-footer"><span class="gt-footer-views" title="Aufrufe">◉ 0</span><span class="gt-footer-vote-slot"></span><span class="age-badge">${esc(categoryIcon(category))} ${esc(category)}</span></div></div></article>`;
   }).join(""):`<div class="empty"><h3>😕 Keine Gruppen gefunden</h3><p>Versuche einen anderen Suchbegriff oder Filter.</p></div>`;
   if(state.page===1&&ad){
-    $("#groupsGrid").insertAdjacentHTML("afterbegin", `<a class="group-card gt-cpa-card gt-adult-image" href="https://efrpmr8.lightheartedtrust.org/pvukutn" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Anzeige: Dating & Live Chat, ab 18 Jahren"><div class="group-image"><div role="presentation" style="width:128px;height:128px;border-radius:50%;overflow:hidden;max-width:100%"><img src="card.webp" alt="Dating & Live Chat" loading="lazy"></div><span class="gt-cpa-label">Anzeige</span></div><div class="group-content"><span class="group-title">🔥 Dating &amp; Live Chat</span><div class="group-category">Dating</div><div class="group-tags"><span class="small">#dating #livechat #singles</span></div><div class="group-card-footer"><span class="gt-cpa-recommended">★ Empfohlen</span><span></span><span class="age-badge">18+</span></div></div></a>`);
+    $("#groupsGrid").insertAdjacentHTML("afterbegin", `<a class="group-card gt-cpa-card" href="https://efrpmr8.lightheartedtrust.org/pvukutn" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Anzeige: Dating & Live Chat, ab 18 Jahren"><div class="group-image"><div role="presentation" style="width:128px;height:128px;border-radius:50%;overflow:hidden;max-width:100%"><img src="card.webp" alt="Dating & Live Chat" loading="lazy"></div><span class="gt-cpa-label">Anzeige</span></div><div class="group-content"><span class="group-title">🔥 Dating &amp; Live Chat</span><div class="group-category">Dating</div><div class="group-tags"><span class="small">#dating #livechat #singles</span></div><div class="group-card-footer"><span class="gt-cpa-recommended">★ Empfohlen</span><span></span><span class="age-badge">18+</span></div></div></a>`);
   }
   document.querySelectorAll(".group-image img").forEach(img=>img.addEventListener("error",()=>{img.onerror=null;img.removeAttribute("src");img.style.display="none";if(img.nextElementSibling)img.nextElementSibling.style.display="grid"},{once:true}));
   const currentPage=state.page;
@@ -2467,7 +2468,7 @@ window.addEventListener("load",()=>{
  function update(){
    document.querySelectorAll('#groupsGrid .group-card,.profile-group-card').forEach(card=>{
      const badge=card.querySelector('.age-badge');
-     card.classList.toggle('gt-adult-image',card.classList.contains("gt-cpa-card")||isAdult(badge?.textContent));
+     card.classList.toggle('gt-adult-image',!card.classList.contains("gt-cpa-card")&&isAdult(badge?.textContent));
    });
    document.querySelectorAll('.my-group-item').forEach(item=>{
      item.classList.toggle('gt-adult-image',isAdult(item.querySelector('.my-group-meta')?.textContent));
