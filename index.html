@@ -1424,13 +1424,8 @@ if(window.gtSeoConfig?.[2]==='platform') $("#platformFilter").value=window.gtSeo
 function gtUpdatePlatformHeading(){const el=document.querySelector('#gruppenverzeichnis h2,#gruppenverzeichnis h1');if(!el||window.gtSeoConfig)return;const platform=$("#platformFilter").value;el.textContent=platform==='Telegram'?'Aktuelle deutsche Telegram Gruppen':platform==='WhatsApp'?'Aktuelle deutsche WhatsApp Gruppen':'Aktuelle WhatsApp & Telegram Gruppen';}
 $("#platformFilter").addEventListener('change',gtUpdatePlatformHeading);
 function getFiltered(){const q=$("#search").value.trim().toLowerCase(),platform=$("#platformFilter").value,sort=$("#sortFilter").value;let list=state.groups.filter(g=>{if(window.gtSeoCategory && !window.gtSeoCategory(g.gtSeoRaw||g))return false;const text=[g.name,g.category,g.platform,g.description,...(Array.isArray(g.tags)?g.tags:[])].join(" ").toLowerCase();return(!q||text.includes(q))&&(state.category==="Alle"||normalizeCategory(g.category)===state.category)&&(state.country==="ALL"||normalizeCountry(g.country)===state.country)&&(platform==="Alle"||String(g.platform||"").trim().toLowerCase()===platform.toLowerCase())});if(window.gtSeoOrder && sort==="newest")return list.sort(window.gtSeoOrder);list.sort((a,b)=>(Number(b.link_status==="expired")-Number(a.link_status==="expired"))|| (sort==="votes"?((+b.votes_count||0)-(+a.votes_count||0)):sort==="votes_count"?((+b.votes_count||0)-(+a.votes_count||0)):sort==="newest"?(new Date(b.created_at)-new Date(a.created_at)):String(a.name).localeCompare(String(b.name))));return list}
-// Public preview: administrator-reviewed entries only, keyed by full group UUID.
-// Keep this map identical in index.html and worker.js. Never copy unreviewed text.
-const gtPublicPreviews = Object.freeze({
-  // "GROUP_UUID": {title:"Reviewed title", description:"Reviewed description", tags:["ReviewedTag"]}
-});
 function gtPublicPreview(g){
-  const entry=Object.prototype.hasOwnProperty.call(gtPublicPreviews,String(g.id))?gtPublicPreviews[String(g.id)]:null;
+  const entry=g.gtPublicPreview || null;
   if(entry && typeof entry.title==='string' && entry.title.trim() && typeof entry.description==='string' && entry.description.trim() && Array.isArray(entry.tags) && entry.tags.length) return entry;
   const platform=String(g.platform||'').toLowerCase()==='telegram'?'Telegram':'WhatsApp';
   return {title:platform+' Gruppe ab 18',description:'Community für Erwachsene. Altersbestätigung erforderlich.',tags:[]};
@@ -1917,7 +1912,18 @@ $("#groupsGrid").innerHTML=`<div class="empty"><h3>⚠️ Gruppen konnten nicht 
 return
 }
 
+// Read only administrator-approved public previews; fail closed.
+const publicPreviews=new Map();
+try {
+  const ids=(data||[]).map(g=>g.id);
+  for(let i=0;i<ids.length;i+=100){
+    const result=await db.from("group_public_seo").select("group_id,public_title,public_description,public_tags").eq("approved",true).in("group_id",ids.slice(i,i+100));
+    if(result.error) throw result.error;
+    for(const row of result.data||[]) publicPreviews.set(row.group_id,{title:row.public_title,description:row.public_description,tags:row.public_tags});
+  }
+} catch(e){publicPreviews.clear();console.warn("Public previews unavailable",e);}
 state.groups=(data||[]).map(g=>({
+gtPublicPreview:publicPreviews.get(g.id),
 ...g,
 gtSeoRaw:window.gtSeoConfig?{...g}:undefined,
 category:normalizeCategory(g.category),
