@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="gt-seo-build" content="20261214b">
+<meta name="gt-seo-build" content="20261217c">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -994,6 +994,8 @@ header,body.dark header{background:linear-gradient(115deg,#063f35 0%,#08634c 58%
 </style>
 <style id="gt-adult-image-blur">
 /* Censura preventiva: no se revelan miniaturas adultas sin confirmar 18+. */
+body:not(.gt-age-confirmed) #groupPreviewModal.gt-adult-image img#previewImage,
+body:not(.gt-age-confirmed) .gt-recent-item.adult img,
 body:not(.gt-age-confirmed) .group-card.gt-adult-image .group-image img,
 body:not(.gt-age-confirmed) .profile-group-card.gt-adult-image .group-image img,
 body:not(.gt-age-confirmed) .my-group-item.gt-adult-image .my-group-thumb,
@@ -1284,6 +1286,7 @@ function restoreDirectoryUrl(){
 function openGroupPreview(g){
   if(!g)return;
   state.previewGroup=g;
+  $("#groupPreviewModal").classList.toggle("gt-adult-image",normalizeCategory(g.category)==="Adult");
   const image=$("#previewImage"),fallback=$("#previewFallback");
   image.onerror=()=>{image.style.display="none";fallback.style.display="grid"};
   if(g.image_url){image.src=g.image_url;image.style.display="block";fallback.style.display="none"}
@@ -1444,14 +1447,14 @@ function renderRecentGroups(){
 render=function(){
   if(window.gtSeoConfig && !gtSeoReady)return;
   renderRecentGroups();
-  const list=getFiltered(),per=+$("#perPage").value||12,ad= !window.gtSeoConfig && ["/","/index.html"].includes(location.pathname) && state.category==="Adult" && !$("#search").value.trim() && $("#platformFilter").value==="Alle" && !document.body.classList.contains("profile-page"),pages=Math.max(1,Math.ceil((list.length+(ad?1:0))/per));
+  const list=getFiltered(),per=+$("#perPage").value||12,ad= state.category==="Adult" && !$("#search").value.trim() && $("#platformFilter").value==="Alle" && !document.body.classList.contains("profile-page"),pages=Math.max(1,Math.ceil((list.length+(ad?1:0))/per));
   state.page=Math.min(state.page,pages);
   const start=state.page===1?0:(state.page-1)*per-(ad?1:0);
   const visible=list.slice(start,start+(state.page===1&&ad?per-1:per));
   $("#totalGroups").textContent=state.groups.length;
   $("#resultCount").textContent=`${list.length} Gruppen · Seite ${state.page} von ${pages}`;
   $("#groupsGrid").innerHTML=visible.length?visible.map(g=>{
-    if((normalizeCategory(g.category||"Community")==="Adult" || window.gtSeoIsAdult?.(g.gtSeoRaw||g)) && localStorage.getItem("gt-adult-confirmed")!=="yes")return `<article class="group-card gt-adult-image"><div class="group-image"><div role="presentation" style="width:128px;height:128px;margin:auto;border-radius:50%;overflow:hidden;background:#e1f4e8">${g.image_url?`<img src="${esc(g.image_url)}" alt="" loading="lazy">`:""}</div><span class="gt-card-country-flag">${countryFlagSvg(g.country||"DE",true)}</span></div><div class="group-content"><span class="group-title">${esc(gtPublicPreview(g).title)}</span><p class="card-description">${esc(gtPublicPreview(g).description)}</p><div class="group-tags">${gtPublicPreview(g).tags.slice(0,4).map(t=>`<span class="small">#${esc(String(t).replace(/^#/,""))}</span>`).join(" ")}</div><button type="button" class="category" data-gt-seo-age="yes">18+ bestätigen</button><div class="group-card-footer"><span>Nr. ${esc(shortGroupId(g.id))}</span><span class="age-badge">🔞 Adult</span></div></div></article>`;
+    if((normalizeCategory(g.category||"Community")==="Adult" || window.gtSeoIsAdult?.(g.gtSeoRaw||g)) && localStorage.getItem("gt-adult-confirmed-v2")!=="yes")return `<article class="group-card gt-adult-image"><div class="group-image"><div role="presentation" style="width:128px;height:128px;margin:auto;border-radius:50%;overflow:hidden;background:#e1f4e8">${g.image_url?`<img src="${esc(g.image_url)}" alt="" loading="lazy">`:""}</div><span class="gt-card-country-flag">${countryFlagSvg(g.country||"DE",true)}</span></div><div class="group-content"><span class="group-title">${esc(gtPublicPreview(g).title)}</span><p class="card-description">${esc(gtPublicPreview(g).description)}</p><div class="group-tags">${gtPublicPreview(g).tags.slice(0,4).map(t=>`<span class="small">#${esc(String(t).replace(/^#/,""))}</span>`).join(" ")}</div><button type="button" class="category" data-gt-seo-age="yes">18+ bestätigen</button><div class="group-card-footer"><span>Nr. ${esc(shortGroupId(g.id))}</span><span class="age-badge">🔞 Adult</span></div></div></article>`;
     const votes=+g.votes_count||0,tags=Array.isArray(g.tags)?g.tags:[],category=normalizeCategory(g.category||"Community"),adult=category==="Adult",ownerRaw=String(g.owner_name||g.author_name||g.submitted_by||"").trim(),ownerKey=ownerRaw.normalize("NFD").replace(/[^\p{L}\p{N}]/gu,"").toLowerCase(),owner=/^(gast|guest|invitado)?$/.test(ownerKey)?"":ownerRaw;
     let date="";try{date=g.created_at?new Intl.DateTimeFormat("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(g.created_at)):""}catch{}
     const platform=String(g.platform||"WhatsApp");
@@ -1459,7 +1462,7 @@ render=function(){
     return `<article class="group-card ${g.link_status==="expired"?"group-expired":""}"><div class="group-image"><div role="button" tabindex="0" aria-label="${esc(g.name)} ansehen">${g.image_url?`<img src="${esc(g.image_url)}" alt="${esc(g.name)}" loading="lazy"><span class="image-fallback" style="display:none">💬</span>`:`<span class="image-fallback">💬</span>`}</div><span class="gt-card-country-flag" title="${esc(countryInfo(g.country).name)}">${countryFlagSvg(g.country||"DE",true)}</span>${owner?`<div class="owner-badge" title="${esc(owner)}"><span class="owner-dot">●</span><span>${esc(owner)}</span></div>`:""}<button class="top-vote" type="button" data-vote="${esc(g.id)}" title="Für diese Gruppe abstimmen">+${votes}</button>${g.link_status==="expired"?`<span class="expired-label">Link abgelaufen</span>`:`<span class="online-dot" aria-hidden="true"></span>`}</div><div class="group-content"><a class="group-title seo-group-link" href="${esc(groupPageUrl(g))}" title="${esc(g.name)} – Gruppenseite öffnen">${esc(g.name)}</a><div class="group-category"><span>${esc(category)}</span></div><div class="group-tags">${tags.slice(0,4).map(t=>adult?`<span class="small">#${esc(String(t).replace(/^#/,""))}</span>`:`<a class="small" href="/groups/tag/${encodeURIComponent(gtTagKey(t))}">#${esc(String(t).replace(/^#/,""))}</a>`).join("")}</div><div class="group-card-footer"><span class="gt-footer-views" title="Aufrufe">◉ 0</span><span class="gt-footer-vote-slot"></span><span class="age-badge">${esc(categoryIcon(category))} ${esc(category)}</span></div></div></article>`;
   }).join(""):`<div class="empty"><h3>😕 Keine Gruppen gefunden</h3><p>Versuche einen anderen Suchbegriff oder Filter.</p></div>`;
   if(state.page===1&&ad){
-    $("#groupsGrid").insertAdjacentHTML("afterbegin", `<a class="group-card gt-cpa-card" href="https://efrpmr8.lightheartedtrust.org/pvukutn" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Anzeige: Dating & Live Chat, ab 18 Jahren"><div class="group-image"><div role="presentation" style="width:128px;height:128px;border-radius:50%;overflow:hidden;max-width:100%"><img src="card.webp" alt="Dating & Live Chat" loading="lazy"></div><span class="gt-cpa-label">Anzeige</span></div><div class="group-content"><span class="group-title">🔥 Dating &amp; Live Chat</span><div class="group-category">Dating</div><div class="group-tags"><span class="small">#dating #livechat #singles</span></div><div class="group-card-footer"><span class="gt-cpa-recommended">★ Empfohlen</span><span></span><span class="age-badge">18+</span></div></div></a>`);
+    $("#groupsGrid").insertAdjacentHTML("afterbegin", `<a class="group-card gt-cpa-card gt-adult-image" href="https://efrpmr8.lightheartedtrust.org/pvukutn" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Anzeige: Dating & Live Chat, ab 18 Jahren"><div class="group-image"><div role="presentation" style="width:128px;height:128px;border-radius:50%;overflow:hidden;max-width:100%"><img src="card.webp" alt="Dating & Live Chat" loading="lazy"></div><span class="gt-cpa-label">Anzeige</span></div><div class="group-content"><span class="group-title">🔥 Dating &amp; Live Chat</span><div class="group-category">Dating</div><div class="group-tags"><span class="small">#dating #livechat #singles</span></div><div class="group-card-footer"><span class="gt-cpa-recommended">★ Empfohlen</span><span></span><span class="age-badge">18+</span></div></div></a>`);
   }
   document.querySelectorAll(".group-image img").forEach(img=>img.addEventListener("error",()=>{img.onerror=null;img.removeAttribute("src");img.style.display="none";if(img.nextElementSibling)img.nextElementSibling.style.display="grid"},{once:true}));
   const currentPage=state.page;
@@ -2137,7 +2140,7 @@ loadGroups();
     const isTelegram=platform.includes("telegram");
     const expired=g.link_status==="expired";
     const description=g.description||"";
-    return `<article class="group-card profile-group-card ${isTelegram?"telegram-card":"whatsapp-card"} ${expired?"group-expired":""} ${isTelegram?"telegram-card":""}" data-profile-card="${esc(g.id)}">
+    return `<article class="group-card profile-group-card ${category==="Adult"?"gt-adult-image":""} ${isTelegram?"telegram-card":"whatsapp-card"} ${expired?"group-expired":""} ${isTelegram?"telegram-card":""}" data-profile-card="${esc(g.id)}">
       <div class="group-image"><div role="button" tabindex="0" aria-label="${esc(g.name||"Gruppe")} ansehen">${g.image_url?`<img src="${esc(g.image_url)}" alt="${esc(g.name||"Gruppe")}" loading="lazy"><span class="image-fallback" style="display:none">💬</span>`:`<span class="image-fallback">💬</span>`}</div>
       <span class="gt-card-country-flag" title="${esc(countryInfo(g.country).name)}">${countryFlagSvg(g.country||"DE",true)}</span>
       <span class="platform-card-icon ${isTelegram?"telegram":""}" title="${isTelegram?"Telegram":"WhatsApp"}">${isTelegram?profileTelegramIcon:profileWhatsAppIcon}</span>
@@ -2411,7 +2414,7 @@ window.addEventListener("load",()=>{
  if(window.gtSeoIsAdult){const grid=document.getElementById('groupsGrid');const prompt=document.createElement('button');prompt.type='button';prompt.className='category';prompt.textContent='🔞 Gruppen ab 18 anzeigen';prompt.dataset.gtSeoAge='yes';prompt.addEventListener('click',()=>render());grid.before(prompt);}
  const yes=document.getElementById('gtAgeYes'),no=document.getElementById('gtAgeNo');
  let pending=null;
- const verified=()=>{try{return localStorage.getItem('gt-adult-confirmed')==='yes'}catch{return false}};
+ const verified=()=>{try{return localStorage.getItem('gt-adult-confirmed-v2')==='yes'}catch{return false}};
  const isAdult=v=>/\b(?:adult|adulto|erwachsene|18\+)\b|🔞/i.test(String(v||''));
  const findGroup=card=>{
    const id=card?.querySelector('[data-vote]')?.dataset.vote;
@@ -2435,22 +2438,22 @@ window.addEventListener("load",()=>{
    const detailJoin=e.target.closest('#detailJoin');
    const previewGroup=typeof state!=='undefined'?state.previewGroup:null;
    const detailGroup=typeof state!=='undefined'?state.detail:null;
-   const blocked=!!e.target.closest("[data-gt-seo-age]")||!!e.target.closest(".gt-cpa-card")||!!category||(!!card&&adultCard(card))||
+   const blocked=!!e.target.closest("[data-gt-seo-age]")||!!e.target.closest(".gt-cpa-card")||(!!card&&adultCard(card))||
       (!!previewNext&&isAdult(previewGroup?.category))||
       (!!detailJoin&&isAdult(detailGroup?.category));
    if(!blocked)return;
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   const target=category||e.target.closest('button,a,[role="button"]')||card;
+   const target=e.target.closest('button,a,[role="button"]')||card;
    ask(()=>{if(target?.matches("[data-gt-seo-age]")){render();return}if(target?.isConnected)target.click()});
  },true);
  yes.addEventListener('click',()=>{
-   try{localStorage.setItem('gt-adult-confirmed','yes')}catch{}
+   try{localStorage.setItem('gt-adult-confirmed-v2','yes')}catch{}
    document.body.classList.add("gt-age-confirmed");dismiss();const action=pending;pending=null;if(action)action();render();
  });
  no.addEventListener('click',()=>{
    pending=null;dismiss();
    const all=document.querySelector('[data-category="Alle"]');
-   if(all&&document.querySelector('[data-category="Adult"].active'))all.click();
+   
  });
  document.getElementById('gtAgeClose').addEventListener('click',()=>{pending=null;dismiss()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('is-open')){pending=null;dismiss()}});
@@ -2464,14 +2467,14 @@ window.addEventListener("load",()=>{
  function update(){
    document.querySelectorAll('#groupsGrid .group-card,.profile-group-card').forEach(card=>{
      const badge=card.querySelector('.age-badge');
-     card.classList.toggle('gt-adult-image',isAdult(badge?.textContent));
+     card.classList.toggle('gt-adult-image',card.classList.contains("gt-cpa-card")||isAdult(badge?.textContent));
    });
    document.querySelectorAll('.my-group-item').forEach(item=>{
      item.classList.toggle('gt-adult-image',isAdult(item.querySelector('.my-group-meta')?.textContent));
    });
    const detail=typeof state!=='undefined'&&state.detail;
    document.body.classList.toggle('gt-adult-detail',!!detail&&isAdult(detail.category));
-   document.body.classList.toggle('gt-age-confirmed',localStorage.getItem('gt-adult-confirmed')==='yes');
+   document.body.classList.toggle('gt-age-confirmed',localStorage.getItem('gt-adult-confirmed-v2')==='yes');
  }
  let queued=false;
  const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;update()})};
@@ -2481,7 +2484,7 @@ window.addEventListener("load",()=>{
    if(grid)new MutationObserver(schedule).observe(grid,{childList:true});
    const profiles=document.getElementById('myGroupsList');
    if(profiles)new MutationObserver(schedule).observe(profiles,{childList:true});
-   const detailModal=document.getElementById('groupDetailModal');
+   const detailModal=document.getElementById('detailModal');
    if(detailModal)new MutationObserver(schedule).observe(detailModal,{childList:true,subtree:false,attributes:true,attributeFilter:['class']});
    document.getElementById('gtAgeYes')?.addEventListener('click',schedule);
    document.addEventListener('click',schedule);
