@@ -994,15 +994,15 @@ header,body.dark header{background:linear-gradient(115deg,#063f35 0%,#08634c 58%
 </style>
 <style id="gt-adult-image-blur">
 /* Censura preventiva: no se revelan miniaturas adultas sin confirmar 18+. */
-.group-card.gt-adult-image .group-image img,
-.profile-group-card.gt-adult-image .group-image img,
-.my-group-item.gt-adult-image .my-group-thumb,
+body:not(.gt-age-confirmed) .group-card.gt-adult-image .group-image img,
+body:not(.gt-age-confirmed) .profile-group-card.gt-adult-image .group-image img,
+body:not(.gt-age-confirmed) .my-group-item.gt-adult-image .my-group-thumb,
 body.gt-adult-detail:not(.gt-age-confirmed) .detail-cover img {
-  filter:blur(5px) brightness(.96) !important;
+  filter:blur(18px) brightness(.75) !important;
   transform:scale(1.035);
   transition:filter .25s ease,transform .25s ease;
 }
-/* Mantener las fotos de adultos borrosas en las tarjetas aun después de confirmar. */
+/* Revelar fotos después de confirmar la edad. */
 .group-card.gt-adult-image .group-image>div[role="button"],
 .group-card.gt-adult-image .group-image>a {overflow:hidden}
 body.gt-age-confirmed.gt-adult-detail .detail-cover img {filter:none;transform:none}
@@ -1129,7 +1129,9 @@ html body header,html body header .nav{overflow:visible!important}
 <style>
 * { -webkit-tap-highlight-color: transparent !important; }
 </style>
-</head>
+<style id="gt-age-reference-design">
+.gt-age-dialog{position:relative;width:min(500px,100%);border-radius:5px;padding:22px 14px 14px;background:#fff;color:#303030;text-align:left}.gt-age-dialog h2{font-size:19px;margin:0 14px 15px}.gt-age-dialog p{text-align:center;color:#555;margin:0 0 16px}.gt-age-options{grid-template-columns:1fr 1fr;gap:12px}.gt-age-options button{border-radius:5px;font-size:14px;line-height:1.4;padding:10px}.gt-age-options .gt-age-no{background:#dc3044;color:#fff;border:0!important}.gt-age-options .gt-age-yes{background:#1dcc60;color:#fff}#gtAgeClose{position:absolute;right:12px;top:8px;border:0;background:none;color:#777;font-size:25px}.gt-recent-item.adult .gt-recent-photo{overflow:hidden}body:not(.gt-age-confirmed) .gt-recent-item.adult img{filter:blur(18px) brightness(.75)!important}body.gt-age-confirmed .gt-recent-item.adult img{filter:none!important}
+</style></head>
 <body>
 <header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><div class="gt-account-slot"><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">Login</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></div></header>
 <section class="hero"><h2>Finde deine <span>WhatsApp Community</span></h2><p>Entdecke WhatsApp- und Telegram-Gruppen aus Deutschland, USA, Spanien, Australien und England. Filtere nach Land und Kategorie und teile Gruppen direkt mit Freunden.</p><div class="search-box"><input id="search" type="search" placeholder="Gruppen nach Name, Thema oder Tag suchen..."><div class="search-icon">🔎</div></div><div class="stats"><div class="stat">📚 <strong id="totalGroups">0</strong> Gruppen</div><div class="stat">⭐ Ranking nach Stimmen</div><div class="stat">📱 Responsive Verzeichnis</div></div></section>
@@ -1442,14 +1444,14 @@ function renderRecentGroups(){
 render=function(){
   if(window.gtSeoConfig && !gtSeoReady)return;
   renderRecentGroups();
-  const list=getFiltered(),per=+$("#perPage").value||12,ad= !window.gtSeoConfig && ["/","/index.html"].includes(location.pathname) && state.category==="Alle" && state.country==="ALL" && !$("#search").value.trim() && $("#platformFilter").value==="Alle" && !document.body.classList.contains("profile-page"),pages=Math.max(1,Math.ceil((list.length+(ad?1:0))/per));
+  const list=getFiltered(),per=+$("#perPage").value||12,ad= !window.gtSeoConfig && ["/","/index.html"].includes(location.pathname) && state.category==="Adult" && !$("#search").value.trim() && $("#platformFilter").value==="Alle" && !document.body.classList.contains("profile-page"),pages=Math.max(1,Math.ceil((list.length+(ad?1:0))/per));
   state.page=Math.min(state.page,pages);
   const start=state.page===1?0:(state.page-1)*per-(ad?1:0);
   const visible=list.slice(start,start+(state.page===1&&ad?per-1:per));
   $("#totalGroups").textContent=state.groups.length;
   $("#resultCount").textContent=`${list.length} Gruppen · Seite ${state.page} von ${pages}`;
   $("#groupsGrid").innerHTML=visible.length?visible.map(g=>{
-    if((normalizeCategory(g.category||"Community")==="Adult" || window.gtSeoIsAdult?.(g.gtSeoRaw||g)) && localStorage.getItem("gt-adult-confirmed")!=="yes")return `<article class="group-card"><div class="group-image"><div role="presentation" style="width:128px;height:128px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#e1f4e8;font-size:40px">🔞</div><span class="gt-card-country-flag">${countryFlagSvg(g.country||"DE",true)}</span></div><div class="group-content"><span class="group-title">${esc(gtPublicPreview(g).title)}</span><p class="card-description">${esc(gtPublicPreview(g).description)}</p><div class="group-tags">${gtPublicPreview(g).tags.slice(0,4).map(t=>`<span class="small">#${esc(String(t).replace(/^#/,""))}</span>`).join(" ")}</div><button type="button" class="category" data-gt-seo-age="yes">18+ bestätigen</button><div class="group-card-footer"><span>Nr. ${esc(shortGroupId(g.id))}</span><span class="age-badge">🔞 Adult</span></div></div></article>`;
+    if((normalizeCategory(g.category||"Community")==="Adult" || window.gtSeoIsAdult?.(g.gtSeoRaw||g)) && localStorage.getItem("gt-adult-confirmed")!=="yes")return `<article class="group-card gt-adult-image"><div class="group-image"><div role="presentation" style="width:128px;height:128px;margin:auto;border-radius:50%;overflow:hidden;background:#e1f4e8">${g.image_url?`<img src="${esc(g.image_url)}" alt="" loading="lazy">`:""}</div><span class="gt-card-country-flag">${countryFlagSvg(g.country||"DE",true)}</span></div><div class="group-content"><span class="group-title">${esc(gtPublicPreview(g).title)}</span><p class="card-description">${esc(gtPublicPreview(g).description)}</p><div class="group-tags">${gtPublicPreview(g).tags.slice(0,4).map(t=>`<span class="small">#${esc(String(t).replace(/^#/,""))}</span>`).join(" ")}</div><button type="button" class="category" data-gt-seo-age="yes">18+ bestätigen</button><div class="group-card-footer"><span>Nr. ${esc(shortGroupId(g.id))}</span><span class="age-badge">🔞 Adult</span></div></div></article>`;
     const votes=+g.votes_count||0,tags=Array.isArray(g.tags)?g.tags:[],category=normalizeCategory(g.category||"Community"),adult=category==="Adult",ownerRaw=String(g.owner_name||g.author_name||g.submitted_by||"").trim(),ownerKey=ownerRaw.normalize("NFD").replace(/[^\p{L}\p{N}]/gu,"").toLowerCase(),owner=/^(gast|guest|invitado)?$/.test(ownerKey)?"":ownerRaw;
     let date="";try{date=g.created_at?new Intl.DateTimeFormat("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(g.created_at)):""}catch{}
     const platform=String(g.platform||"WhatsApp");
@@ -2399,9 +2401,9 @@ window.addEventListener("load",()=>{
 </script>
 
 <div class="gt-age-overlay" id="gtAgeOverlay" role="dialog" aria-modal="true" aria-labelledby="gtAgeTitle" aria-hidden="true">
- <div class="gt-age-dialog"><div class="gt-age-symbol">🔞</div><h2 id="gtAgeTitle">Nur für Erwachsene (18+)</h2>
- <p>Dieser Bereich enthält Inhalte für Erwachsene. Bitte bestätige, dass du mindestens 18 Jahre alt bist.</p>
- <div class="gt-age-options"><button class="gt-age-yes" id="gtAgeYes" type="button">Ja, ich bin mindestens 18 Jahre alt</button><button class="gt-age-no" id="gtAgeNo" type="button">Nein, ich bin unter 18</button></div></div>
+ <div class="gt-age-dialog"><button type="button" id="gtAgeClose" aria-label="Schließen">×</button><h2 id="gtAgeTitle">Altersabfrage</h2>
+ <p>Du musst volljährig sein, um dieser Gruppe beizutreten.</p>
+ <div class="gt-age-options"><button class="gt-age-no" id="gtAgeNo" type="button">Ich bin noch keine 18 Jahre alt und möchte abbrechen.</button><button class="gt-age-yes" id="gtAgeYes" type="button">Ich bin mindestens 18 Jahre alt und möchte fortfahren.</button></div></div>
 </div>
 <script id="gt-age-gate">
 (()=>{
@@ -2443,13 +2445,14 @@ window.addEventListener("load",()=>{
  },true);
  yes.addEventListener('click',()=>{
    try{localStorage.setItem('gt-adult-confirmed','yes')}catch{}
-   dismiss();const action=pending;pending=null;if(action)action();
+   document.body.classList.add("gt-age-confirmed");dismiss();const action=pending;pending=null;if(action)action();render();
  });
  no.addEventListener('click',()=>{
    pending=null;dismiss();
    const all=document.querySelector('[data-category="Alle"]');
    if(all&&document.querySelector('[data-category="Adult"].active'))all.click();
  });
+ document.getElementById('gtAgeClose').addEventListener('click',()=>{pending=null;dismiss()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('is-open')){pending=null;dismiss()}});
 })();
 </script>
