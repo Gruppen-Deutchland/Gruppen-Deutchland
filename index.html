@@ -1146,6 +1146,26 @@ html body header,html body header .nav{overflow:visible!important}
 #categories .category:focus-visible{outline:2px solid #15803d;outline-offset:-2px}
 @media(max-width:620px){#categories.categories{margin:0 0 14px!important;padding:10px 12px 12px!important;gap:8px!important}#categories .category{flex-basis:76px!important;width:76px!important;min-width:76px;max-width:76px!important;font-size:11px!important}#categories .category-icon{width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;flex-basis:54px!important}}
 </style>
+<style id="gt-home-sections">
+/* Homepage only. Keep the existing card design and all category templates. */
+#groupsGrid.gt-home-overview{display:block!important}
+#groupsGrid.gt-home-overview .gt-home-section{margin:0 0 30px;min-width:0}
+#groupsGrid.gt-home-overview .gt-home-section:last-child{margin-bottom:0}
+#groupsGrid.gt-home-overview .gt-home-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:6px 0 10px;border-bottom:1px solid #dcece2}
+#groupsGrid.gt-home-overview .gt-home-section-heading h3{font-size:clamp(17px,2.2vw,24px);line-height:1.25;margin:0;color:#173b2d;overflow-wrap:anywhere}
+#groupsGrid.gt-home-overview .gt-home-section-heading a{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;color:#08713e;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #cce8d7;background:#f0faf4;border-radius:9px;padding:8px 11px}
+#groupsGrid.gt-home-overview .gt-home-section-heading a:hover{background:#dff5e8}
+#groupsGrid.gt-home-overview .gt-home-section-heading a:focus-visible{outline:2px solid #08713e;outline-offset:2px}
+#groupsGrid.gt-home-overview .gt-home-section .groups-grid{padding:0!important}
+#groupsGrid.gt-home-overview .gt-home-section[data-home-category="Adult"] .gt-home-section-heading{border-bottom-color:#f0d4dc}
+#groupsGrid.gt-home-overview .gt-home-section[data-home-category="Adult"] .gt-home-section-heading h3{color:#8b2347}
+#groupsGrid.gt-home-overview .gt-home-empty{margin:0;color:#64766c;padding:15px 0;font-size:14px}
+body.gt-home-overview-active #sortFilter,body.gt-home-overview-active #perPage{display:none!important}
+@media(max-width:620px){
+  #groupsGrid.gt-home-overview .gt-home-section{margin-bottom:24px}
+  #groupsGrid.gt-home-overview .gt-home-section-heading a{font-size:12px;padding:7px 9px}
+}
+</style>
 </head>
 <body>
 <header><div class="nav"><a class="logo" href="https://grouptreff.de/" aria-label="GroupTreff Startseite" style="text-decoration:none;color:inherit">GroupTreff</a><form class="nav-search" id="navSearch"><input id="navSearchInput" type="search" placeholder="Gruppen suchen..."><button type="submit" aria-label="Gruppen suchen">🔎</button></form><div class="nav-right" aria-label="Hauptaktionen"><button class="nav-btn add-btn" id="openAdd" type="button" aria-label="Neue Gruppe hinzufügen">＋ Gruppe hinzufügen</button><div class="gt-account-slot"><button class="nav-btn" id="openAuth" type="button" aria-label="Anmelden oder registrieren">Login</button><button class="nav-btn nav-profile-trigger" id="openMyGroups" type="button" aria-label="Benutzerprofil öffnen" style="display:none">👤</button></div></div></div></header>
@@ -1474,16 +1494,62 @@ function renderRecentGroups(){
  target.innerHTML=recent.map(g=>`<a class="gt-recent-item ${isAdultCategory(g.category)?"adult":""}" href="${esc(groupPageUrl(g))}"><span class="gt-recent-photo">${g.image_url?`<img src="${esc(g.image_url)}" alt="" loading="lazy">`:"💬"}</span><span class="gt-recent-copy"><strong>${esc(isAdultCategory(g.category)&&localStorage.getItem("gt-adult-confirmed-v2")!=="yes"?gtPublicPreview(g).title:g.name)}</strong><small>${esc(g.platform||"WhatsApp")} · +${Number(g.votes_count)||0}</small></span></a>`).join("");
  target.querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{img.parentElement.textContent="💬"},{once:true}));
 }
+let gtHomeExplicitList=false;
+const GT_HOME_SECTION_LIMIT=8;
+const GT_HOME_ADULT_TOP_LIMIT=3;
+const GT_HOME_ADULT_RECENT_LIMIT=4;
+const GT_HOME_SECTIONS=[
+  {category:"Adult",title:"🔞 Adult 18+",href:GT_CATEGORIES.Adult.path},
+  {category:"Singles",title:"💘 Dating & Singles",href:GT_CATEGORIES.Singles.path},
+  {category:"Freundschaft",title:"🤝 Freundschaft",href:GT_CATEGORIES.Freundschaft.path},
+  {category:"Community",title:"👥 Community",href:GT_CATEGORIES.Community.path},
+  {category:"Alle",title:"🆕 Neue Gruppen",href:"/?view=all&sort=newest"}
+];
+function gtHomeOverview(){
+  const params=new URLSearchParams(location.search);
+  return !window.gtSeoConfig && ["/","/index.html"].includes(location.pathname) &&
+    !["g","gruppe","profile","user"].some(key=>params.has(key)) &&
+    params.get("view")!=="all" && !(Number(params.get("page"))>1) && !gtHomeExplicitList && state.page===1 &&
+    state.category==="Alle" && state.country==="ALL" &&
+    $("#platformFilter").value==="Alle" && !$("#search").value.trim() &&
+    !document.body.classList.contains("profile-page");
+}
+const GT_CPA_CARD_HTML=`<a class="group-card gt-cpa-card" href="https://efrpmr8.lightheartedtrust.org/pvukutn" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Anzeige: Dating & Live Chat, ab 18 Jahren"><div class="group-image"><div role="presentation" style="width:128px;height:128px;border-radius:50%;overflow:hidden;max-width:100%"><img src="card.webp" alt="Dating & Live Chat" loading="lazy"></div><span class="gt-cpa-label">Anzeige</span></div><div class="group-content"><span class="group-title">🔥 Dating &amp; Live Chat</span><div class="group-category">Dating</div><div class="group-tags"><span class="small">#dating #livechat #singles</span></div><div class="group-card-footer"><span class="gt-cpa-recommended">★ Empfohlen</span><span></span><span class="age-badge">18+</span></div></div></a>`;
+function gtHomeSectionsMarkup(list,card){
+  const active=list.filter(g=>g.link_status!=="expired");
+  const byNewest=(a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)||String(a.id).localeCompare(String(b.id));
+  const latest=active.filter(g=>Number.isFinite(Date.parse(g.created_at))).sort(byNewest);
+  return GT_HOME_SECTIONS.map(section=>{
+    let cards="";
+    if(section.category==="Adult"){
+      const top=active.filter(g=>normalizeCategory(g.category)==="Adult")
+        .sort((a,b)=>(Number(b.votes_count)||0)-(Number(a.votes_count)||0)||byNewest(a,b))
+        .slice(0,GT_HOME_ADULT_TOP_LIMIT);
+      const rankedIds=new Set(top.map(g=>String(g.id)));
+      const recent=latest.filter(g=>normalizeCategory(g.category)==="Adult"&&!rankedIds.has(String(g.id)))
+        .slice(0,GT_HOME_ADULT_RECENT_LIMIT);
+      cards=GT_CPA_CARD_HTML+top.map(card).join("")+recent.map(card).join("");
+    }else{
+      cards=latest.filter(g=>section.category==="Alle"||normalizeCategory(g.category)===section.category)
+        .slice(0,GT_HOME_SECTION_LIMIT).map(card).join("");
+    }
+    return `<section class="gt-home-section" data-home-category="${esc(section.category)}"><div class="gt-home-section-heading"><h3>${esc(section.title)}</h3><a href="${esc(section.href)}" ${section.category==="Adult"?'data-home-adult-link="yes"':""} aria-label="${esc(section.title)} – Alle anzeigen">Alle anzeigen <span aria-hidden="true">›</span></a></div>${cards?`<div class="groups-grid">${cards}</div>`:'<p class="gt-home-empty">Noch keine neuen Gruppen.</p>'}</section>`;
+  }).join("");
+}
 render=function(){
   if(window.gtSeoConfig && !gtSeoReady)return;
-  renderRecentGroups();
+  const home=gtHomeOverview();
+  $("#groupsGrid").classList.toggle("gt-home-overview",home);
+  document.body.classList.toggle("gt-home-overview-active",home);
+  if(home){$("#gtRecent").hidden=true;$("#gtRecentList").innerHTML="";}
+  else renderRecentGroups();
   const list=getFiltered(),per=+$("#perPage").value||12,ad= !window.gtSeoConfig && state.category==="Adult" && !$("#search").value.trim() && $("#platformFilter").value==="Alle" && !document.body.classList.contains("profile-page"),pages=Math.max(1,Math.ceil((list.length+(ad?1:0))/per));
   state.page=Math.min(state.page,pages);
   const start=state.page===1?0:(state.page-1)*per-(ad?1:0);
   const visible=list.slice(start,start+(state.page===1&&ad?per-1:per));
   $("#totalGroups").textContent=state.groups.length;
   $("#resultCount").textContent=`${list.length} Gruppen · Seite ${state.page} von ${pages}`;
-  $("#groupsGrid").innerHTML=visible.length?visible.map(g=>{
+  const renderCard=g=>{
     const restricted=(isAdultCategory(g.category) || window.gtSeoIsAdult?.(g.gtSeoRaw||g));
     const locked=restricted && localStorage.getItem("gt-adult-confirmed-v2")!=="yes";
     const preview=locked?gtPublicPreview(g):null;
@@ -1494,9 +1560,11 @@ render=function(){
     const platform=String(g.platform||"WhatsApp");
     const platformIcon=platform.toLowerCase()==="telegram"?`<svg viewBox="0 0 48 48" aria-label="Telegram"><circle cx="24" cy="24" r="24" fill="#229ED9"/><path fill="#fff" d="M35.8 13.4 31.9 34c-.3 1.5-1.1 1.9-2.3 1.2l-6-4.4-2.9 2.8c-.3.3-.6.6-1.2.6l.4-6.1 11.1-10c.5-.4-.1-.7-.7-.3L16.6 26.4l-5.9-1.8c-1.3-.4-1.3-1.3.3-1.9l23.1-8.9c1.1-.4 2 .3 1.7 1.6z"/></svg>`:`<svg viewBox="0 0 48 48" aria-label="WhatsApp"><circle cx="24" cy="24" r="24" fill="#25D366"/><path fill="#fff" d="M35 12.9A15.4 15.4 0 0 0 10.8 31.5L8.6 39.6l8.3-2.2A15.4 15.4 0 0 0 35 12.9zm-11 22.9c-2.4 0-4.8-.7-6.8-1.9l-.5-.3-4.9 1.3 1.3-4.8-.3-.5a11.8 11.8 0 1 1 11.2 6.2z"/></svg>`;
     return `<article class="group-card ${restricted?"gt-adult-image":""} ${g.link_status==="expired"?"group-expired":""}"><div class="group-image"><div role="button" tabindex="0" aria-label="${esc(displayName)} ansehen">${g.image_url?`<img src="${esc(g.image_url)}" alt="${esc(displayName)}" loading="lazy"><span class="image-fallback" style="display:none">💬</span>`:`<span class="image-fallback">💬</span>`}</div><span class="gt-card-country-flag" title="${esc(countryInfo(g.country).name)}">${countryFlagSvg(g.country||"DE",true)}</span>${owner?`<div class="owner-badge" title="${esc(owner)}"><span class="owner-dot">●</span><span>${esc(owner)}</span></div>`:""}<button class="top-vote" type="button" data-vote="${esc(g.id)}" title="Für diese Gruppe abstimmen">+${votes}</button>${g.link_status==="expired"?`<span class="expired-label">Link abgelaufen</span>`:`<span class="online-dot" aria-hidden="true"></span>`}</div><div class="group-content"><a class="group-title seo-group-link" href="${esc(groupPageUrl(g))}" title="${esc(displayName)} – Gruppenseite öffnen">${esc(displayName)}</a><div class="group-category"><span>${esc(category)}</span></div>${preview?`<p class="card-description">${esc(preview.description)}</p>`:""}<div class="group-tags">${tags.slice(0,4).map(t=>adult?`<span class="small">#${esc(String(t).replace(/^#/,""))}</span>`:`<a class="small" href="/groups/tag/${encodeURIComponent(gtTagKey(t))}">#${esc(String(t).replace(/^#/,""))}</a>`).join("")}</div><div class="group-card-footer"><span class="gt-footer-views" title="Aufrufe">◉ 0</span><span class="gt-footer-vote-slot"></span><span class="age-badge">${esc(categoryIcon(category))} ${esc(category)}</span></div></div></article>`;
-  }).join(""):`<div class="empty"><h3>😕 Keine Gruppen gefunden</h3><p>Versuche einen anderen Suchbegriff oder Filter.</p></div>`;
+  };
+  $("#groupsGrid").innerHTML=home?gtHomeSectionsMarkup(list,renderCard):visible.length?visible.map(renderCard).join(""):`<div class="empty"><h3>😕 Keine Gruppen gefunden</h3><p>Versuche einen anderen Suchbegriff oder Filter.</p></div>`;
+  if(home)$("#resultCount").textContent=`${list.length} Gruppen`;
   if(state.page===1&&ad){
-    $("#groupsGrid").insertAdjacentHTML("afterbegin", `<a class="group-card gt-cpa-card" href="https://efrpmr8.lightheartedtrust.org/pvukutn" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Anzeige: Dating & Live Chat, ab 18 Jahren"><div class="group-image"><div role="presentation" style="width:128px;height:128px;border-radius:50%;overflow:hidden;max-width:100%"><img src="card.webp" alt="Dating & Live Chat" loading="lazy"></div><span class="gt-cpa-label">Anzeige</span></div><div class="group-content"><span class="group-title">🔥 Dating &amp; Live Chat</span><div class="group-category">Dating</div><div class="group-tags"><span class="small">#dating #livechat #singles</span></div><div class="group-card-footer"><span class="gt-cpa-recommended">★ Empfohlen</span><span></span><span class="age-badge">18+</span></div></div></a>`);
+    $("#groupsGrid").insertAdjacentHTML("afterbegin", GT_CPA_CARD_HTML);
   }
   document.querySelectorAll(".group-image img").forEach(img=>img.addEventListener("error",()=>{img.onerror=null;img.removeAttribute("src");img.style.display="none";if(img.nextElementSibling)img.nextElementSibling.style.display="grid"},{once:true}));
   const currentPage=state.page;
@@ -1507,7 +1575,7 @@ render=function(){
     if(n<1||n>pages)return `<button type="button" class="page-btn" disabled aria-label="${n<1?'Vorherige Seite':'Nächste Seite'}">${label}</button>`;
     return window.gtSeoConfig?`<a ${attrs} href="/${esc(window.gtSeoConfig[0])}${n>1?'?page='+n:''}">${label}</a>`:`<button type="button" ${attrs}>${label}</button>`;
   };
-  $("#pagination").innerHTML=pages>1?pageControl(currentPage-1,'‹',true)+pageNumbers.map((n,i)=>(i&&n-pageNumbers[i-1]>1?'<span class="page-ellipsis" aria-hidden="true">…</span>':'')+pageControl(n)).join('')+pageControl(currentPage+1,'›',true):"";
+  $("#pagination").innerHTML=!home&&pages>1?pageControl(currentPage-1,'‹',true)+pageNumbers.map((n,i)=>(i&&n-pageNumbers[i-1]>1?'<span class="page-ellipsis" aria-hidden="true">…</span>':'')+pageControl(n)).join('')+pageControl(currentPage+1,'›',true):"";
   if(window.gtSeoConfig)renderSeoDirectory();
 };
 
@@ -1544,8 +1612,8 @@ $("#countryDirectory").addEventListener("click",e=>{
 $("#categories").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  if(window.gtSeoConfig&&b.matches("a"))return;
- e.preventDefault();state.category=b.dataset.category;state.page=1;buildCategories();render();
-});["search","platformFilter","sortFilter","perPage"].forEach(id=>$("#"+id).addEventListener(id==="search"?"input":"change",()=>{state.page=1;render()}));$("#pagination").addEventListener("click",e=>{
+ e.preventDefault();if(!window.gtSeoConfig&&b.dataset.category==="Alle")gtHomeExplicitList=true;state.category=b.dataset.category;state.page=1;buildCategories();render();
+});["search","platformFilter","sortFilter","perPage"].forEach(id=>$("#"+id).addEventListener(id==="search"?"input":"change",()=>{if(!window.gtSeoConfig&&(id==="sortFilter"||id==="perPage"))gtHomeExplicitList=true;state.page=1;render()}));$("#pagination").addEventListener("click",e=>{
   const b=e.target.closest("[data-page]");
   if(!b)return;
   if(window.gtSeoConfig)return;
@@ -1554,6 +1622,7 @@ $("#categories").addEventListener("click",e=>{const b=e.target.closest("[data-ca
   state.page=+b.dataset.page;
 
   const url=new URL(window.location.href);
+  if(["/","/index.html"].includes(url.pathname)){gtHomeExplicitList=true;if(state.page===1)url.searchParams.set("view","all");}
 
   if(state.page>1){
     url.searchParams.set("page",String(state.page));
@@ -1574,6 +1643,17 @@ $("#categories").addEventListener("click",e=>{const b=e.target.closest("[data-ca
     block:"start"
   });
 });
+window.addEventListener("click",e=>{
+  if(!document.body.classList.contains("gt-home-overview-active")||localStorage.getItem("gt-adult-confirmed-v2")==="yes"||e.target.closest("[data-vote]"))return;
+  const link=e.target.closest("[data-home-adult-link]");
+  const card=e.target.closest("#groupsGrid.gt-home-overview .group-card");
+  const group=card&&state.groups.find(g=>String(g.id)===String(card.querySelector("[data-vote]")?.dataset.vote));
+  if(!link&&!(group&&isAdultCategory(group.category)))return;
+  if(typeof window.gtHomeAskAge!=="function")return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const target=link||e.target.closest("button,a,[role=button]")||card;
+  window.gtHomeAskAge(()=>{if(target?.isConnected)target.click()});
+},true);
 document.addEventListener("click",e=>{const s=e.target.closest("[data-share]");if(s){const g=state.groups.find(x=>String(x.id)===String(s.dataset.share));if(g){state.share=g;$("#shareTitle").textContent=g.name;openModal("shareModal")}}const v=e.target.closest("[data-vote]");if(v){const g=state.groups.find(x=>String(x.id)===String(v.dataset.vote));if(!g)return;state.voteGroup=g;state.rating=0;$("#voteTitle").textContent=`Möchtest du „${g.name}“ eine Stimme geben?`;document.querySelectorAll(".star-choice").forEach(x=>x.classList.remove("active"));openModal("voteModal")}});
 $("#navSearch")?.addEventListener("submit",e=>{e.preventDefault();const value=$("#navSearchInput").value.trim();$("#search").value=value;state.page=1;render();document.querySelector("#gruppenverzeichnis")?.scrollIntoView({behavior:"smooth",block:"start"})});
 function getGroupTreffVisitorId(){
@@ -1998,6 +2078,7 @@ if(incomingSearch!==null){
 }
 const initialParams=new URLSearchParams(window.location.search);
 const initialPage=parseInt(initialParams.get("page")||"1",10);
+if(!window.gtSeoConfig&&initialParams.get("view")==="all"&&initialParams.get("sort")==="newest")$("#sortFilter").value="newest";
 
 if(Number.isFinite(initialPage)&&initialPage>0){
   state.page=initialPage;
@@ -2009,6 +2090,7 @@ window.addEventListener("popstate",()=>{
   const page=parseInt(params.get("page")||"1",10);
 
   state.page=Number.isFinite(page)&&page>0?page:1;
+  if(!window.gtSeoConfig)gtHomeExplicitList=params.get("view")==="all"||state.page>1;
   render();
 });
 
@@ -2465,6 +2547,7 @@ window.addEventListener("load",()=>{
    return isAdult(card?.querySelector('.age-badge,.group-category')?.textContent);
  };
  function ask(action){pending=action;overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');yes.focus()}
+ window.gtHomeAskAge=ask;
  function dismiss(){overlay.classList.remove('is-open');overlay.setAttribute('aria-hidden','true')}
  // Una sola confirmacion por navegador, tanto para la categoria como para las tarjetas adultas.
  // Se intercepta ANTES de abrir la vista previa o navegar a la ficha individual.
