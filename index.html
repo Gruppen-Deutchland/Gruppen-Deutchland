@@ -1568,7 +1568,7 @@ function gtHomeSectionsMarkup(list,card){
       cards=latest.filter(g=>section.category==="Alle"||normalizeCategory(g.category)===section.category)
         .slice(0,GT_HOME_SECTION_LIMIT).map(card).join("");
     }
-    return `<section class="gt-home-section" data-home-category="${esc(section.category)}"><div class="gt-home-section-heading"><h3>${esc(section.title)}</h3><a href="${esc(section.href)}" ${section.category==="Adult"?'data-home-adult-link="yes"':""} aria-label="${esc(section.title)} – Alle anzeigen">Alle anzeigen <span aria-hidden="true">›</span></a></div>${cards?`<div class="groups-grid">${cards}</div>`:'<p class="gt-home-empty">Noch keine neuen Gruppen.</p>'}</section>`;
+    return `<section class="gt-home-section" data-home-category="${esc(section.category)}"><div class="gt-home-section-heading"><h3>${esc(section.title)}</h3><a href="${esc(section.href)}" ${section.category==="Adult"||section.category==="Community"?'data-home-directory-link="'+esc(section.category)+'"':""} aria-label="${esc(section.title)} – Alle anzeigen">Alle anzeigen <span aria-hidden="true">›</span></a></div>${cards?`<div class="groups-grid">${cards}</div>`:'<p class="gt-home-empty">Noch keine neuen Gruppen.</p>'}</section>`;
   }).join("");
 }
 function gtSetHomeToolbar(home){
@@ -1696,21 +1696,23 @@ $("#categories").addEventListener("click",e=>{const b=e.target.closest("[data-ca
 window.addEventListener("click",e=>{
   if(!document.body.classList.contains("gt-home-overview-active")||e.target.closest("[data-vote]"))return;
   const verified=localStorage.getItem("gt-adult-confirmed-v2")==="yes";
-  const link=e.target.closest("[data-home-adult-link]");
+  const link=e.target.closest("[data-home-directory-link]");
   if(link){
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-    const openAdultDirectory=()=>{
-      state.category="Adult";
+    const category=link.dataset.homeDirectoryLink;
+    if(!["Adult","Community"].includes(category))return;
+    const openDirectory=()=>{
+      state.category=category;
       state.page=1;
       buildCategories();
       render();
       document.querySelector("#gruppenverzeichnis")?.scrollIntoView({behavior:"smooth",block:"start"});
     };
     // Keep the original category href for crawlers and new-tab navigation.
-    // For a normal click, open the same complete, paginated Adult list as the category filter.
+    // Open the complete paginated category using the existing directory filter.
     e.preventDefault();e.stopImmediatePropagation();
-    if(verified)openAdultDirectory();
-    else if(typeof window.gtHomeAskAge==="function")window.gtHomeAskAge(openAdultDirectory);
+    if(category!=="Adult"||verified)openDirectory();
+    else if(typeof window.gtHomeAskAge==="function")window.gtHomeAskAge(openDirectory);
     else location.assign(link.href);
     return;
   }
