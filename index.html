@@ -1659,7 +1659,20 @@ render=function(){
     const active=!arrow&&n===currentPage;
     const attrs=`class="page-btn${active?' active':''}" data-page="${n}" aria-label="${arrow?(n<currentPage?'Vorherige Seite':'Nächste Seite'):'Seite '+n}"${active?' aria-current="page"':''}`;
     if(n<1||n>pages)return `<button type="button" class="page-btn" disabled aria-label="${n<1?'Vorherige Seite':'Nächste Seite'}">${label}</button>`;
-    return window.gtSeoConfig?`<a ${attrs} href="/${esc(window.gtSeoConfig[0])}${n>1?'?page='+n:''}">${label}</a>`:`<button type="button" ${attrs}>${label}</button>`;
+    if(window.gtSeoConfig){
+      // Build the link as a DOM node so crawlers cannot interpret template placeholders as URLs.
+      const link=document.createElement("a");
+      link.className="page-btn"+(active?" active":"");
+      link.dataset.page=String(n);
+      link.setAttribute("aria-label",arrow?(n<currentPage?"Vorherige Seite":"Nächste Seite"):"Seite "+n);
+      if(active)link.setAttribute("aria-current","page");
+      const target=new URL("/"+window.gtSeoConfig[0],location.origin);
+      if(n>1)target.searchParams.set("page",String(n));
+      link.setAttribute("href",target.pathname+target.search);
+      link.textContent=label;
+      return link.outerHTML;
+    }
+    return `<button type="button" ${attrs}>${label}</button>`;
   };
   $("#pagination").innerHTML=!home&&pages>1?pageControl(currentPage-1,'‹',true)+pageNumbers.map((n,i)=>(i&&n-pageNumbers[i-1]>1?'<span class="page-ellipsis" aria-hidden="true">…</span>':'')+pageControl(n)).join('')+pageControl(currentPage+1,'›',true):"";
   if(window.gtSeoConfig)renderSeoDirectory();
