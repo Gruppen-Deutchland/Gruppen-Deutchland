@@ -2181,7 +2181,7 @@ return
 // Read only administrator-approved public previews; fail closed.
 const publicPreviews=new Map();
 try {
-  const ids=(data||[]).map(g=>g.id);
+  const ids=(data||[]).filter(g=>isAdultCategory(g.category)||window.gtSeoIsAdult?.(g)).map(g=>g.id);
   for(let i=0;i<ids.length;i+=100){
     const result=await db.from("group_public_seo").select("group_id,public_title,public_description,public_tags").eq("approved",true).in("group_id",ids.slice(i,i+100));
     if(result.error) throw result.error;
@@ -2564,12 +2564,22 @@ window.addEventListener("load",()=>{
    Benötigt das separate Supabase-SQL-Skript. */
 (()=>{
   const api=SUPABASE_URL+'/rest/v1/';
-  const headers={apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'};
+  const headers={apikey:SUPABASE_ANON_KEY};
   const counters=new Map();
-  let loading=false;
+  const nextRead=new Map();
+  const writeVersions=new Map();
+  const pendingViews=new Set();
+  const STATS_TTL=3*60*1000;
+  const RETRY_TTL=60*1000;
+  let loading=false,queued=false,timer;
+  const version=id=>writeVersions.get(id)||0;
+  function cardId(card){
+    if(!card||card.classList.contains('gt-cpa-card'))return null;
+    return card.dataset.profileCard||card.querySelector('[data-vote]')?.dataset.vote||card.querySelector('[data-share]')?.dataset.share||null;
+  }
   const format=n=>new Intl.NumberFormat('de-DE').format(Math.max(0,Number(n)||0));
   const findGroup=card=>{
-    const id=card?.querySelector('[data-vote]')?.dataset.vote || card?.querySelector('[data-share]')?.dataset.share;
+    const id=cardId(card);
     if(id)return state.groups.find(g=>String(g.id)===String(id))|| (card.dataset.profileCard?{id}:null);
     if(card?.classList.contains('gt-cpa-card'))return null;
     const title=card?.querySelector('.group-title')?.textContent?.trim();
@@ -2602,40 +2612,87 @@ window.addEventListener("load",()=>{
       if(box){const html=metricMarkup(g.id,true).replace(/^<div[^>]*>/,'').replace(/<\/div>$/,'');if(box.innerHTML!==html)box.innerHTML=html}
     }
   }
+  function displayedIds(){
+    const ids=new Set();
+    // Only cards in the current listing / open profile, not the entire database.
+    if(!document.body.classList.contains('profile-page')){
+      document.querySelectorAll('#groupsGrid .group-card').forEach(card=>{
+        const id=cardId(card);if(id&&card.querySelector('.gt-footer-views'))ids.add(String(id));
+      });
+    }
+    if(document.getElementById('myGroupsModal')?.classList.contains('active')){
+      document.querySelectorAll('#myGroupsList .profile-group-card').forEach(card=>{
+        const id=cardId(card);if(id&&card.querySelector('.gt-footer-views'))ids.add(String(id));
+      });
+    }
+    if(state.detail&&document.getElementById('detailModal')?.classList.contains('active'))ids.add(String(state.detail.id));
+    return [...ids].filter(id=>id&&id!=='undefined').sort();
+  }
+  function scheduleRefresh(){
+    if(document.hidden)return;
+    clearTimeout(timer);
+    timer=setTimeout(refresh,150);
+  }
   async function refresh(){
-    if(loading||(!state.groups?.length&&!document.querySelector("[data-profile-card]")))return;
+    if(document.hidden||!db)return;
+    if(loading){queued=true;return}
+    const now=Date.now();
+    const ids=displayedIds().filter(id=>(nextRead.get(id)||0)<=now);
+    if(!ids.length)return;
     loading=true;
     try{
-      const ids=[...new Set([...state.groups.map(g=>String(g.id)),...Array.from(document.querySelectorAll("[data-profile-card]"),c=>c.dataset.profileCard)])];
-      // Los grupos se cargan por lotes para no exceder el tamaño de la URL.
-      for(let i=0;i<ids.length;i+=50){
+      for(let i=0;i<ids.length&&!document.hidden;i+=50){
         const batch=ids.slice(i,i+50);
+        const versions=new Map(batch.map(id=>[id,version(id)]));
         const filter='in.('+batch.map(x=>'"'+x.replace(/"/g,'')+'"').join(',')+')';
-        const res=await fetch(api+'group_public_stats?select=group_id,views,joins&group_id='+encodeURIComponent(filter),{headers});
-        if(!res.ok)throw new Error('Stats no disponibles');
-        for(const item of await res.json())counters.set(String(item.group_id),item);
+        try{
+          const res=await fetch(api+'group_public_stats?select=group_id,views,joins&group_id='+encodeURIComponent(filter),{headers});
+          if(!res.ok)throw new Error('Stats '+res.status);
+          const rows=await res.json();
+          if(!Array.isArray(rows))throw new Error('Invalid statistics');
+          const values=new Map(rows.map(item=>[String(item.group_id),item]));
+          const expires=Date.now()+STATS_TTL;
+          for(const id of batch){
+            // A successful write during this read must not be overwritten.
+            if(version(id)!==versions.get(id))continue;
+            // Remember IDs without statistics as well; avoid endless retries.
+            counters.set(id,values.get(id)||{group_id:id,views:0,joins:0});
+            nextRead.set(id,expires);
+          }
+        }catch(err){
+          const retry=Date.now()+RETRY_TTL;
+          batch.forEach(id=>nextRead.set(id,retry));
+          console.info('GroupTreff: estadísticas temporalmente no disponibles.',err.message);
+        }
       }
       decorate();
-    }catch(err){console.info('GroupTreff: ejecuta primero el SQL de estadísticas.',err.message)}
-    finally{loading=false}
+    }finally{
+      loading=false;
+      if(queued){queued=false;scheduleRefresh()}
+    }
   }
   async function record(g,kind){
     if(!g?.id)return;
     const id=String(g.id),day=new Date().toLocaleDateString('en-CA');
     const key='gt-stat-'+kind+'-'+id+'-'+day;
     // Limita a una visita por navegador y grupo al día; no es antifraude absoluto.
-    if(kind==='view'&&localStorage.getItem(key))return;
+    if(kind==='view'&&(localStorage.getItem(key)||pendingViews.has(id)))return;
+    if(kind==='view')pendingViews.add(id);
     try{
-      const res=await fetch(api+'rpc/record_group_public_event',{method:'POST',headers,body:JSON.stringify({p_group_id:id,p_kind:kind})});
+      const res=await fetch(api+'rpc/record_group_public_event',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({p_group_id:id,p_kind:kind})});
       if(!res.ok)throw new Error('RPC '+res.status);
       if(kind==='view')localStorage.setItem(key,'1');
       const old=counters.get(id)||{group_id:id,views:0,joins:0};
       old[kind==='view'?'views':'joins']=Number(old[kind==='view'?'views':'joins']||0)+1;
+      writeVersions.set(id,version(id)+1);
       counters.set(id,old);decorate();
+      // If the counter had not been loaded yet, read its authoritative total.
+      if(!nextRead.has(id))scheduleRefresh();
     }catch(err){console.info('No se pudo registrar la estadística:',err.message)}
+    finally{if(kind==='view')pendingViews.delete(id)}
   }
   const originalDetail=openGroupDetail;
-  openGroupDetail=function(g){originalDetail(g);decorate();record(g,'view')};
+  openGroupDetail=function(g){originalDetail(g);decorate();scheduleRefresh();record(g,'view')};
   const originalPreview=openGroupPreview;
   openGroupPreview=function(g){originalPreview(g);record(g,'view')};
   document.addEventListener('click',event=>{
@@ -2645,11 +2702,15 @@ window.addEventListener("load",()=>{
     if(g)record(g,'join');
   },true);
   const grid=document.getElementById('groupsGrid');
-  if(grid)new MutationObserver(()=>{decorate();if(state.groups?.length&&!counters.size)refresh()}).observe(grid,{childList:true});
-  const profileList=document.getElementById('myGroupsList');if(profileList)new MutationObserver(()=>{decorate();refresh()}).observe(profileList,{childList:true});
-  decorate();refresh();
-  window.addEventListener('load',()=>{decorate();refresh()});
-  window.setInterval(()=>{if(state.groups?.length)refresh()},60000);
+  if(grid)new MutationObserver(()=>{decorate();scheduleRefresh()}).observe(grid,{childList:true});
+  const profileList=document.getElementById('myGroupsList');if(profileList)new MutationObserver(()=>{decorate();scheduleRefresh()}).observe(profileList,{childList:true});
+  const profileModal=document.getElementById('myGroupsModal');
+  if(profileModal)new MutationObserver(()=>{if(profileModal.classList.contains('active'))scheduleRefresh()}).observe(profileModal,{attributes:true,attributeFilter:['class']});
+  decorate();scheduleRefresh();
+  window.addEventListener('load',()=>{decorate();scheduleRefresh()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleRefresh()});
+  // The timer checks timestamps; no GET until the displayed counters expire.
+  window.setInterval(()=>{if(!document.hidden)scheduleRefresh()},60000);
 })();
 </script>
 <script id="gt-exact-reference-vote-icon">
