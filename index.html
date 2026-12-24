@@ -2079,12 +2079,12 @@ function gtSetupTagEditor(original, existing=[]){
   const label=group.querySelector('label');label.htmlFor=draft.id;label.textContent='Hashtags * (1–5)';
   draft.setAttribute('aria-required','true');draft.setAttribute('aria-describedby',draft.id+'-help '+draft.id+'-message');
   const help=document.createElement('div');help.className='gt-tag-help small';help.id=draft.id+'-help';
-  const hint=document.createElement('span');hint.textContent='Mit Enter, Leerzeichen oder Komma hinzufügen. Mehrere Hashtags einfügen.';
+  const hint=document.createElement('span');hint.textContent='Mehrere Hashtags einfügen (mit #, Leerzeichen oder Komma getrennt).';
   const count=document.createElement('span');count.className='gt-tag-count';count.setAttribute('aria-live','polite');help.append(hint,count);
   const note=document.createElement('div');note.className='gt-tag-message';note.id=draft.id+'-message';note.setAttribute('aria-live','polite');note.hidden=true;
   const suggestions=document.createElement('div');suggestions.className='gt-tag-suggestions';suggestions.hidden=true;suggestions.setAttribute('aria-label','Vorhandene Hashtags');
   editor.append(draft);original.replaceWith(hidden,editor,help,note,suggestions);
-  const combined=()=>gtTagKeys([...tags,...gtTagKeys(draft.value)]);
+  const combined=()=>gtPublishTags([...tags,draft.value]);
   const unchanged=values=>legacy.length>0&&values.length===initial.length&&values.every((t,i)=>t===initial[i]);
   function validate(){
     const values=combined();
@@ -2092,7 +2092,7 @@ function gtSetupTagEditor(original, existing=[]){
     const error=!values.length?'Bitte gib mindestens einen Hashtag ein.':values.length>GT_TAG_LIMIT&&!unchanged(values)?'Bitte verwende maximal 5 Hashtags.':'';
     draft.setCustomValidity(error);
     count.textContent=values.length+' / '+GT_TAG_LIMIT;
-    note.textContent=error&&values.length?error:message||(values.length>GT_TAG_LIMIT?'Vorhandene Hashtags bleiben unverändert; bei Änderungen sind maximal 5 erlaubt.':'');
+    note.textContent=error&&values.length?error:message||(values.length>GT_TAG_LIMIT?'Vorhandene Hashtags werden normalisiert; bei Änderungen sind maximal 5 erlaubt.':'');
     note.hidden=!note.textContent;
     return !error;
   }
@@ -2109,10 +2109,10 @@ function gtSetupTagEditor(original, existing=[]){
     validate();suggest();
   }
   function add(value){
-    const incoming=gtTagKeys(value).filter(t=>!tags.includes(t));
-    const room=Math.max(0,GT_TAG_LIMIT-tags.length);
-    tags.push(...incoming.slice(0,room));
-    message=incoming.length>room?'Maximal 5 Hashtags. Weitere Hashtags wurden nicht hinzugefügt.':'';
+    // Keep every pasted chip visible. Validation blocks new/changed sets
+    // over the existing limit instead of silently discarding entries.
+    tags=gtPublishTags([...tags,value]);
+    message='';
     draft.value='';draw();
   }
   function suggest(){
@@ -2133,10 +2133,11 @@ function gtSetupTagEditor(original, existing=[]){
   draft.addEventListener('input',event=>{
     if(event.isComposing)return;
     message='';
-    if(/[,;\s|]/u.test(draft.value)||/#.+#/u.test(draft.value))add(draft.value);
+    const input=draft.value.normalize('NFKC');
+    if(/[,;\s|]/u.test(input)||input.indexOf('#',1)>=0)add(input);
     else {validate();suggest();}
   });
-  draft.addEventListener('compositionend',()=>{if(/[,;\s|]/u.test(draft.value))add(draft.value);else{validate();suggest();}});
+  draft.addEventListener('compositionend',()=>{const input=draft.value.normalize('NFKC');if(/[,;\s|]/u.test(input)||input.indexOf('#',1)>=0)add(input);else{validate();suggest();}});
   draft.addEventListener('paste',event=>{const pasted=event.clipboardData?.getData('text');if(pasted!=null){event.preventDefault();add(draft.value.slice(0,draft.selectionStart)+pasted+draft.value.slice(draft.selectionEnd));}});
   draft.addEventListener('keydown',event=>{
     if(event.isComposing)return;
@@ -2149,7 +2150,7 @@ function gtSetupTagEditor(original, existing=[]){
   editor.addEventListener('click',event=>{if(!event.target.closest('button'))draft.focus();});
   form.addEventListener('reset',()=>queueMicrotask(()=>{tags=initial.slice();draft.value='';message='';draw();}));
   draw();
-  return {validate,values:()=>{const values=combined();return unchanged(values)?legacy.slice():values;}};
+  return {validate,values:()=>combined()};
 }
 function setupProfilePublishing(){
   const form=$("#addForm");
@@ -2207,7 +2208,7 @@ function setupProfilePublishing(){
     button.disabled=true;button.textContent="Gruppe wird gespeichert…";
     try{
       const description=String(fd.get("description")||"").trim();
-      const tags=tagEditor.values();
+      const tags=gtPublishTags(tagEditor.values());
       if(tags.length>GT_TAG_LIMIT)throw new Error("Bitte verwende maximal 5 Hashtags.");
       if(gtDescriptionWords(description)<10)throw new Error("Bitte schreibe mindestens 10 Wörter.");
       if(!tags.length)throw new Error("Bitte gib mindestens einen Hashtag ein.");
@@ -2277,7 +2278,7 @@ function setupNewProfiles(){
  $('#gtDeleteAccount').onclick=async()=>{if(!confirm('Konto und Profil dauerhaft löschen? Deine Gruppen werden anonymisiert.'))return;const {error}=await db.rpc('gt_delete_own_account');if(error){showNotice('myGroupsNotice',error.message);return}await db.auth.signOut();location.href='/'};
  }catch(err){panel.textContent=err.message;list.innerHTML=''} }
  if(mode||publicId)window.addEventListener('load',show);
- list.addEventListener('click',async e=>{const btn=e.target.closest('[data-own-edit]');if(!btn||!currentUser)return;e.preventDefault();e.stopImmediatePropagation();const item=btn.closest('.my-group-item'),g=JSON.parse(item.dataset.groupJson);if(item.querySelector('form'))return;const form=document.createElement('form');form.className='gt-inline-edit';form.innerHTML='<h3>Gruppenlink aktualisieren</h3>'+field('Neuer Einladungslink','invite',g.invite_url,'url')+'<p class="small">Deine Stimmen und Aufrufe bleiben erhalten.</p>'+`<div class="form-group"><label>Beschreibung</label><textarea name="description">${esc(g.description||'')}</textarea></div>`+field('Hashtags','tags',(g.tags||[]).join(', '))+'<button class="submit">Speichern</button><button type="button" class="nav-btn">Abbrechen</button>';item.append(form);form.querySelector('[type=button]').onclick=()=>form.remove();const tagEditor=gtSetupTagEditor(form.querySelector('[name=tags]'),g.tags);form.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(form),url=normalizeGroupInvite(f.get('invite'));try{if(!validGroupInvite(url))throw new Error('Ungültiger Gruppenlink.');if(!tagEditor.validate())throw new Error('Bitte verwende 1 bis 5 Hashtags.');if(url!==g.invite_url)await groupPublishMetadata(url,{retry:false});const {data,error}=await db.from('groups').update({invite_url:url,platform:groupPlatform(url),description:String(f.get('description')),tags:tagEditor.values(),status:'pending'}).eq('id',g.id).eq('user_id',currentUser.id).select('id');if(error)throw error;if(!data?.length)throw new Error('Keine Berechtigung.');await loadMyGroups();showNotice('myGroupsNotice','Gespeichert. Erneute Prüfung erforderlich.','ok')}catch(err){showNotice('myGroupsNotice',err.message)}}},true);
+ list.addEventListener('click',async e=>{const btn=e.target.closest('[data-own-edit]');if(!btn||!currentUser)return;e.preventDefault();e.stopImmediatePropagation();const item=btn.closest('.my-group-item'),g=JSON.parse(item.dataset.groupJson);if(item.querySelector('form'))return;const form=document.createElement('form');form.className='gt-inline-edit';form.innerHTML='<h3>Gruppenlink aktualisieren</h3>'+field('Neuer Einladungslink','invite',g.invite_url,'url')+'<p class="small">Deine Stimmen und Aufrufe bleiben erhalten.</p>'+`<div class="form-group"><label>Beschreibung</label><textarea name="description">${esc(g.description||'')}</textarea></div>`+field('Hashtags','tags',(g.tags||[]).join(', '))+'<button class="submit">Speichern</button><button type="button" class="nav-btn">Abbrechen</button>';item.append(form);form.querySelector('[type=button]').onclick=()=>form.remove();const tagEditor=gtSetupTagEditor(form.querySelector('[name=tags]'),g.tags);form.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(form),url=normalizeGroupInvite(f.get('invite'));try{if(!validGroupInvite(url))throw new Error('Ungültiger Gruppenlink.');if(!tagEditor.validate())throw new Error('Bitte verwende 1 bis 5 Hashtags.');if(url!==g.invite_url)await groupPublishMetadata(url,{retry:false});const {data,error}=await db.from('groups').update({invite_url:url,platform:groupPlatform(url),description:String(f.get('description')),tags:gtPublishTags(tagEditor.values()),status:'pending'}).eq('id',g.id).eq('user_id',currentUser.id).select('id');if(error)throw error;if(!data?.length)throw new Error('Keine Berechtigung.');await loadMyGroups();showNotice('myGroupsNotice','Gespeichert. Erneute Prüfung erforderlich.','ok')}catch(err){showNotice('myGroupsNotice',err.message)}}},true);
 }
 
 setupProfilePublishing();
