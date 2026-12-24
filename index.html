@@ -873,6 +873,11 @@ header .nav.mobile-menu-open .nav-right .add-btn{
 <style>.gt-seo-nav{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--card)}.gt-seo-nav h2{font-size:17px;margin-bottom:10px}.gt-seo-nav div{display:flex;flex-wrap:wrap;gap:8px}.gt-seo-nav a{padding:7px 11px;border-radius:8px;background:var(--card2);color:var(--text);font-size:13px;text-decoration:underline}</style>
 <style>.group-tags a.small{text-decoration:none}.group-tags a.small:hover{text-decoration:underline}</style>
 <script>function gtTagKey(value){return String(value||'').normalize('NFKC').trim().replace(/^#+/,'').toLowerCase().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}-]/gu,'').slice(0,60);}
+function gtCanonicalTag(key){return key==='single'?'singles':key==='frau'?'frauen':key==='deutchland'?'deutschland':key;}
+function gtTagKeys(value){
+  const parts=(Array.isArray(value)?value:[value]).flatMap(v=>String(v??'').normalize('NFKC').split(/[,;\s#|]+/u));
+  return [...new Set(parts.map(gtTagKey).filter(v=>/[\p{L}\p{N}]/u.test(v)).map(gtCanonicalTag))];
+}
 </script>
 <style id="gt-cpa-style">
 #groupsGrid .group-card.gt-cpa-card{background:linear-gradient(145deg,#fff0f8,#f9d5e9)!important;border-color:#e9a0c8!important;box-shadow:0 5px 13px #d94b902e!important;text-decoration:none;color:inherit}
@@ -1343,22 +1348,121 @@ function cleanPageUrl(){const u=new URL(window.location.href);u.search="";u.hash
 const GROUPTREFF_URL="https://grouptreff.de/";
 function legacyGroupId(id){return `GT-${String(id||"").replace(/[^a-zA-Z0-9]/g,"").slice(0,8).toUpperCase()}`}
 function shortGroupId(id){let hash=0;for(const char of String(id||"")){hash=((hash<<5)-hash)+char.charCodeAt(0);hash|=0}return String(10000+(Math.abs(hash)%90000))}
-function groupSlug(name){
-  return String(name || "gruppe")
-    // Elimina entidades HTML de emojis, por ejemplo &#x1f525; o &#128293;
-    .replace(/&#x[0-9a-f]+;?/gi, " ")
-    .replace(/&#\d+;?/g, " ")
-    // Elimina códigos de emoji que puedan llegar como x1f525 / \x1f525
-    .replace(/(?:\\?x)?1f[0-9a-f]{3,5}/gi, " ")
-    // Elimina emojis Unicode reales
-    .replace(/\p{Extended_Pictographic}/gu, " ")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/ß/g, "ss")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0,55) || "gruppe";
+function gtDecodeSlug(value = "") {
+
+  let text = String(value ?? "");
+
+
+
+  for (let pass = 0; pass < 4; pass++) {
+
+    const before = text;
+
+
+
+    text = text
+
+      .replace(/&amp;/gi, "&")
+
+      .replace(/&quot;/gi, '"')
+
+      .replace(/&apos;/gi, "'")
+
+      .replace(/&#39;|&#x27;/gi, "'")
+
+      .replace(/&lt;/gi, "<")
+
+      .replace(/&gt;/gi, ">");
+
+
+
+    text = text.replace(/&#x([0-9a-f]+);?/gi, (_, hex) => {
+
+      const codePoint = Number.parseInt(hex, 16);
+
+      try {
+
+        return String.fromCodePoint(codePoint);
+
+      } catch {
+
+        return "";
+
+      }
+
+    });
+
+
+
+    text = text.replace(/&#([0-9]+);?/g, (_, dec) => {
+
+      const codePoint = Number.parseInt(dec, 10);
+
+      try {
+
+        return String.fromCodePoint(codePoint);
+
+      } catch {
+
+        return "";
+
+      }
+
+    });
+
+
+
+    if (text === before) break;
+
+  }
+
+
+
+  return text.replace(/\s+/g, " ").trim();
+
+}
+function groupSlug(name) {
+
+  let value = gtDecodeSlug(name || "gruppe");
+
+
+
+  value = value
+
+    .replace(/(?:\\?x)?[0-9a-f]{4,6}/gi, " ")
+
+    .replace(/\\x\{?[0-9a-f]+\}?/gi, " ");
+
+
+
+  try {
+
+    value = value.replace(/\p{Extended_Pictographic}/gu, " ");
+
+  } catch {}
+
+
+
+  return (
+
+    value
+
+      .normalize("NFD")
+
+      .replace(/[\u0300-\u036f]/g, "")
+
+      .toLowerCase()
+
+      .replace(/ß/g, "ss")
+
+      .replace(/[^a-z0-9]+/g, "-")
+
+      .replace(/^-+|-+$/g, "")
+
+      .slice(0, 55) || "gruppe"
+
+  );
+
 }
 function groupPathKey(group){return `${groupSlug(group?.name)}-${shortGroupId(group?.id)}`}
 /* Las fichas se abren dentro del index: así se usan los iconos SVG y no se
@@ -1664,7 +1768,7 @@ render=function(){
     const preview=locked?gtPublicPreview(g):null;
     const displayName=preview?preview.title:g.name;
 
-    const votes=+g.votes_count||0,tags=preview?preview.tags:(Array.isArray(g.tags)?g.tags:[]),category=normalizeCategory(g.category||"Community"),adult=restricted,ownerRaw=String(g.owner_name||g.author_name||g.submitted_by||"").trim(),ownerKey=ownerRaw.normalize("NFD").replace(/[^\p{L}\p{N}]/gu,"").toLowerCase(),owner=/^(gast|guest|invitado)?$/.test(ownerKey)?"":ownerRaw;
+    const votes=+g.votes_count||0,tags=preview?gtTagKeys(preview.tags):gtTagKeys(g.tags),category=normalizeCategory(g.category||"Community"),adult=restricted,ownerRaw=String(g.owner_name||g.author_name||g.submitted_by||"").trim(),ownerKey=ownerRaw.normalize("NFD").replace(/[^\p{L}\p{N}]/gu,"").toLowerCase(),owner=/^(gast|guest|invitado)?$/.test(ownerKey)?"":ownerRaw;
     let date="";try{date=g.created_at?new Intl.DateTimeFormat("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(g.created_at)):""}catch{}
     const platform=String(g.platform||"WhatsApp");
     const platformIcon=platform.toLowerCase()==="telegram"?`<svg viewBox="0 0 48 48" aria-label="Telegram"><circle cx="24" cy="24" r="24" fill="#229ED9"/><path fill="#fff" d="M35.8 13.4 31.9 34c-.3 1.5-1.1 1.9-2.3 1.2l-6-4.4-2.9 2.8c-.3.3-.6.6-1.2.6l.4-6.1 11.1-10c.5-.4-.1-.7-.7-.3L16.6 26.4l-5.9-1.8c-1.3-.4-1.3-1.3.3-1.9l23.1-8.9c1.1-.4 2 .3 1.7 1.6z"/></svg>`:`<svg viewBox="0 0 48 48" aria-label="WhatsApp"><circle cx="24" cy="24" r="24" fill="#25D366"/><path fill="#fff" d="M35 12.9A15.4 15.4 0 0 0 10.8 31.5L8.6 39.6l8.3-2.2A15.4 15.4 0 0 0 35 12.9zm-11 22.9c-2.4 0-4.8-.7-6.8-1.9l-.5-.3-4.9 1.3 1.3-4.8-.3-.5a11.8 11.8 0 1 1 11.2 6.2z"/></svg>`;
@@ -1947,7 +2051,7 @@ async function groupPublishMetadata(inviteUrl,{retry=true}={}){
   throw new Error(`Der echte Gruppenname konnte nicht geladen werden. WhatsApp/Telegram blockiert möglicherweise den Abruf. ${problems.slice(-1).join(' | ').slice(0,140)}`);
 }
 function gtDescriptionWords(value){return (String(value||'').match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)||[]).filter(w=>/\p{L}/u.test(w)).length;}
-function gtPublishTags(value){return [...new Set(String(value||'').split(/[,;\s#]+/u).map(t=>t.trim()).filter(t=>/[\p{L}\p{N}]/u.test(t)))].slice(0,10);}
+function gtPublishTags(value){return gtTagKeys(value).slice(0,10);}
 function setupProfilePublishing(){
   const form=$("#addForm");
   const inviteInput=form.querySelector('[name="invite_url"]');
@@ -2074,7 +2178,7 @@ function setupNewProfiles(){
  $('#gtDeleteAccount').onclick=async()=>{if(!confirm('Konto und Profil dauerhaft löschen? Deine Gruppen werden anonymisiert.'))return;const {error}=await db.rpc('gt_delete_own_account');if(error){showNotice('myGroupsNotice',error.message);return}await db.auth.signOut();location.href='/'};
  }catch(err){panel.textContent=err.message;list.innerHTML=''} }
  if(mode||publicId)window.addEventListener('load',show);
- list.addEventListener('click',async e=>{const btn=e.target.closest('[data-own-edit]');if(!btn||!currentUser)return;e.preventDefault();e.stopImmediatePropagation();const item=btn.closest('.my-group-item'),g=JSON.parse(item.dataset.groupJson);if(item.querySelector('form'))return;const form=document.createElement('form');form.className='gt-inline-edit';form.innerHTML='<h3>Gruppenlink aktualisieren</h3>'+field('Neuer Einladungslink','invite',g.invite_url,'url')+'<p class="small">Deine Stimmen und Aufrufe bleiben erhalten.</p>'+`<div class="form-group"><label>Beschreibung</label><textarea name="description">${esc(g.description||'')}</textarea></div>`+field('Hashtags','tags',(g.tags||[]).join(', '))+'<button class="submit">Speichern</button><button type="button" class="nav-btn">Abbrechen</button>';item.append(form);form.querySelector('[type=button]').onclick=()=>form.remove();form.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(form),url=normalizeGroupInvite(f.get('invite'));try{if(!validGroupInvite(url))throw new Error('Ungültiger Gruppenlink.');if(url!==g.invite_url)await groupPublishMetadata(url,{retry:false});const {data,error}=await db.from('groups').update({invite_url:url,platform:groupPlatform(url),description:String(f.get('description')),tags:String(f.get('tags')).split(',').map(t=>t.trim().replace(/^#/, '')).filter(Boolean).slice(0,10),status:'pending'}).eq('id',g.id).eq('user_id',currentUser.id).select('id');if(error)throw error;if(!data?.length)throw new Error('Keine Berechtigung.');await loadMyGroups();showNotice('myGroupsNotice','Gespeichert. Erneute Prüfung erforderlich.','ok')}catch(err){showNotice('myGroupsNotice',err.message)}}},true);
+ list.addEventListener('click',async e=>{const btn=e.target.closest('[data-own-edit]');if(!btn||!currentUser)return;e.preventDefault();e.stopImmediatePropagation();const item=btn.closest('.my-group-item'),g=JSON.parse(item.dataset.groupJson);if(item.querySelector('form'))return;const form=document.createElement('form');form.className='gt-inline-edit';form.innerHTML='<h3>Gruppenlink aktualisieren</h3>'+field('Neuer Einladungslink','invite',g.invite_url,'url')+'<p class="small">Deine Stimmen und Aufrufe bleiben erhalten.</p>'+`<div class="form-group"><label>Beschreibung</label><textarea name="description">${esc(g.description||'')}</textarea></div>`+field('Hashtags','tags',(g.tags||[]).join(', '))+'<button class="submit">Speichern</button><button type="button" class="nav-btn">Abbrechen</button>';item.append(form);form.querySelector('[type=button]').onclick=()=>form.remove();form.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(form),url=normalizeGroupInvite(f.get('invite'));try{if(!validGroupInvite(url))throw new Error('Ungültiger Gruppenlink.');if(!gtPublishTags(f.get('tags')).length)throw new Error('Bitte gib mindestens einen Hashtag ein.');if(url!==g.invite_url)await groupPublishMetadata(url,{retry:false});const {data,error}=await db.from('groups').update({invite_url:url,platform:groupPlatform(url),description:String(f.get('description')),tags:gtPublishTags(f.get('tags')),status:'pending'}).eq('id',g.id).eq('user_id',currentUser.id).select('id');if(error)throw error;if(!data?.length)throw new Error('Keine Berechtigung.');await loadMyGroups();showNotice('myGroupsNotice','Gespeichert. Erneute Prüfung erforderlich.','ok')}catch(err){showNotice('myGroupsNotice',err.message)}}},true);
 }
 
 setupProfilePublishing();
@@ -2397,7 +2501,7 @@ loadGroups();
   const profileWhatsAppIcon='<svg viewBox="0 0 48 48" aria-label="WhatsApp"><circle cx="24" cy="24" r="24" fill="#25D366"/><path fill="#fff" d="M35 12.9A15.4 15.4 0 0 0 10.8 31.5L8.6 39.6l8.3-2.2A15.4 15.4 0 0 0 35 12.9zm-11 22.9c-2.4 0-4.8-.7-6.8-1.9l-.5-.3-4.9 1.3 1.3-4.8-.3-.5a11.8 11.8 0 1 1 11.2 6.2zm6.5-8.8c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-1 1.2-1.2 1.5-.2.3-.4.3-.8.1-2.1-1-3.5-1.9-4.9-4.3-.4-.6.4-.6 1.1-2 .1-.3.1-.5 0-.7-.1-.2-.8-1.9-1.1-2.6-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.7.1-1 .5-.3.4-1.3 1.3-1.3 3.2s1.4 3.7 1.6 4c.2.3 2.7 4.1 6.5 5.7 2.4 1 3.3 1.1 4.5.9.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.7.2-1.8-.2-.2-.5-.3-.9-.5z"/></svg>';
   const profileTelegramIcon='<svg viewBox="0 0 48 48" aria-label="Telegram"><circle cx="24" cy="24" r="24" fill="#229ED9"/><path fill="#fff" d="M35.8 13.4 31.9 34c-.3 1.5-1.1 1.9-2.3 1.2l-6-4.4-2.9 2.8c-.3.3-.6.6-1.2.6l.4-6.1 11.1-10c.5-.4-.1-.7-.7-.3L16.6 26.4l-5.9-1.8c-1.3-.4-1.3-1.3.3-1.9l23.1-8.9c1.1-.4 2 .3 1.7 1.6z"/></svg>';
   const profileCard=(g,owner=false)=>{
-    const tags=Array.isArray(g.tags)?g.tags:[],category=normalizeCategory(g.category||"Community");
+    const tags=gtTagKeys(g.tags),category=normalizeCategory(g.category||"Community");
     const votes=+g.votes_count||0;
     const platform=String(g.platform||"WhatsApp").toLowerCase();
     const isTelegram=platform.includes("telegram");
