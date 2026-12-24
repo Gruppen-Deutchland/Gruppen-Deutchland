@@ -872,6 +872,20 @@ header .nav.mobile-menu-open .nav-right .add-btn{
 </style>
 <style>.gt-seo-nav{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--card)}.gt-seo-nav h2{font-size:17px;margin-bottom:10px}.gt-seo-nav div{display:flex;flex-wrap:wrap;gap:8px}.gt-seo-nav a{padding:7px 11px;border-radius:8px;background:var(--card2);color:var(--text);font-size:13px;text-decoration:underline}</style>
 <style>.group-tags a.small{text-decoration:none}.group-tags a.small:hover{text-decoration:underline}</style>
+<style id="gt-tag-editor-style">
+.gt-tag-editor{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:46px;padding:7px;border:1px solid var(--border);border-radius:9px;background:var(--card2);cursor:text}
+.gt-tag-editor:focus-within{border-color:var(--primary);box-shadow:0 0 0 2px rgba(22,163,74,.13)}
+.gt-tag-editor .gt-tag-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 5px 3px 9px;background:#e2f5e9;border:1px solid #b9e6ca;color:#125b38;border-radius:7px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.gt-tag-chip button{display:grid;place-items:center;flex:none;width:25px;height:25px;border:0;border-radius:5px;color:#125b38;background:transparent;font-size:19px;line-height:1;cursor:pointer}
+.gt-tag-chip button:hover,.gt-tag-chip button:focus-visible{background:#c6e8d4}
+.form-group .gt-tag-editor .gt-tag-draft{flex:1 1 145px;min-width:90px;width:auto;border:0!important;padding:6px 4px!important;background:transparent!important;box-shadow:none!important;outline:none;font-size:14px}
+.gt-tag-help{display:flex;justify-content:space-between;gap:8px;margin-top:6px;align-items:start}.gt-tag-count{white-space:nowrap;font-variant-numeric:tabular-nums}
+.gt-tag-message{margin-top:5px;color:#a33a15;font-size:12px}
+.gt-tag-suggestions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.gt-tag-suggestions[hidden],.gt-tag-message[hidden]{display:none!important}
+.gt-tag-suggestions button{border:1px solid var(--border);border-radius:7px;color:var(--primary-dark);background:var(--card);padding:6px 9px;font-size:12px;cursor:pointer;overflow-wrap:anywhere;max-width:100%}
+.gt-tag-suggestions button:hover,.gt-tag-suggestions button:focus-visible{border-color:var(--primary);background:#e2f5e9}
+</style>
+
 <script>function gtTagKey(value){return String(value||'').normalize('NFKC').trim().replace(/^#+/,'').toLowerCase().replace(/\s+/g,'-').replace(/[^\p{L}\p{N}-]/gu,'').slice(0,60);}
 function gtCanonicalTag(key){return key==='single'?'singles':key==='frau'?'frauen':key==='deutchland'?'deutschland':key;}
 function gtTagKeys(value){
@@ -2051,7 +2065,92 @@ async function groupPublishMetadata(inviteUrl,{retry=true}={}){
   throw new Error(`Der echte Gruppenname konnte nicht geladen werden. WhatsApp/Telegram blockiert möglicherweise den Abruf. ${problems.slice(-1).join(' | ').slice(0,140)}`);
 }
 function gtDescriptionWords(value){return (String(value||'').match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)||[]).filter(w=>/\p{L}/u.test(w)).length;}
-function gtPublishTags(value){return gtTagKeys(value).slice(0,10);}
+const GT_TAG_LIMIT=5;
+function gtPublishTags(value){return gtTagKeys(value);}
+let gtTagEditorId=0;
+function gtSetupTagEditor(original, existing=[]){
+  const form=original.form, group=original.closest('.form-group');
+  const legacy=Array.isArray(existing)?existing.slice():[];
+  const initial=gtTagKeys(legacy.length?legacy:original.value);
+  let tags=initial.slice(),message='';
+  const hidden=document.createElement('input');hidden.type='hidden';hidden.name=original.name;
+  const editor=document.createElement('div');editor.className='gt-tag-editor';
+  const draft=document.createElement('input');draft.type='text';draft.id='gt-tag-draft-'+(++gtTagEditorId);draft.className='gt-tag-draft';draft.placeholder='Hashtag eingeben…';draft.autocomplete='off';draft.spellcheck=false;draft.setAttribute('autocapitalize','none');
+  const label=group.querySelector('label');label.htmlFor=draft.id;label.textContent='Hashtags * (1–5)';
+  draft.setAttribute('aria-required','true');draft.setAttribute('aria-describedby',draft.id+'-help '+draft.id+'-message');
+  const help=document.createElement('div');help.className='gt-tag-help small';help.id=draft.id+'-help';
+  const hint=document.createElement('span');hint.textContent='Mit Enter, Leerzeichen oder Komma hinzufügen. Mehrere Hashtags einfügen.';
+  const count=document.createElement('span');count.className='gt-tag-count';count.setAttribute('aria-live','polite');help.append(hint,count);
+  const note=document.createElement('div');note.className='gt-tag-message';note.id=draft.id+'-message';note.setAttribute('aria-live','polite');note.hidden=true;
+  const suggestions=document.createElement('div');suggestions.className='gt-tag-suggestions';suggestions.hidden=true;suggestions.setAttribute('aria-label','Vorhandene Hashtags');
+  editor.append(draft);original.replaceWith(hidden,editor,help,note,suggestions);
+  const combined=()=>gtTagKeys([...tags,...gtTagKeys(draft.value)]);
+  const unchanged=values=>legacy.length>0&&values.length===initial.length&&values.every((t,i)=>t===initial[i]);
+  function validate(){
+    const values=combined();
+    hidden.value=values.join(', ');
+    const error=!values.length?'Bitte gib mindestens einen Hashtag ein.':values.length>GT_TAG_LIMIT&&!unchanged(values)?'Bitte verwende maximal 5 Hashtags.':'';
+    draft.setCustomValidity(error);
+    count.textContent=values.length+' / '+GT_TAG_LIMIT;
+    note.textContent=error&&values.length?error:message||(values.length>GT_TAG_LIMIT?'Vorhandene Hashtags bleiben unverändert; bei Änderungen sind maximal 5 erlaubt.':'');
+    note.hidden=!note.textContent;
+    return !error;
+  }
+  function draw(){
+    editor.querySelectorAll('.gt-tag-chip').forEach(chip=>chip.remove());
+    for(const tag of tags){
+      const chip=document.createElement('span');chip.className='gt-tag-chip';
+      const name=document.createElement('span');name.textContent='#'+tag;
+      const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','#'+tag+' entfernen');
+      remove.addEventListener('click',()=>{tags=tags.filter(t=>t!==tag);message='';draw();draft.focus();});
+      chip.append(name,remove);editor.insertBefore(chip,draft);
+    }
+    draft.placeholder=tags.length>=GT_TAG_LIMIT?'Maximal 5 Hashtags':'Hashtag eingeben…';
+    validate();suggest();
+  }
+  function add(value){
+    const incoming=gtTagKeys(value).filter(t=>!tags.includes(t));
+    const room=Math.max(0,GT_TAG_LIMIT-tags.length);
+    tags.push(...incoming.slice(0,room));
+    message=incoming.length>room?'Maximal 5 Hashtags. Weitere Hashtags wurden nicht hinzugefügt.':'';
+    draft.value='';draw();
+  }
+  function suggest(){
+    suggestions.replaceChildren();
+    const query=gtTagKeys(draft.value)[0];
+    if(!query||tags.length>=GT_TAG_LIMIT||document.activeElement!==draft){suggestions.hidden=true;return;}
+    const frequencies=new Map();
+    for(const g of state.groups||[])for(const t of gtTagKeys(g.tags))if(t.startsWith(query)&&!tags.includes(t))frequencies.set(t,(frequencies.get(t)||0)+1);
+    const matches=[...frequencies].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,6);
+    for(const [tag] of matches){
+      const btn=document.createElement('button');btn.type='button';btn.textContent='#'+tag;
+      btn.addEventListener('pointerdown',event=>event.preventDefault());
+      btn.addEventListener('click',()=>{add(tag);draft.focus();});
+      suggestions.append(btn);
+    }
+    suggestions.hidden=!matches.length;
+  }
+  draft.addEventListener('input',event=>{
+    if(event.isComposing)return;
+    message='';
+    if(/[,;\s|]/u.test(draft.value)||/#.+#/u.test(draft.value))add(draft.value);
+    else {validate();suggest();}
+  });
+  draft.addEventListener('compositionend',()=>{if(/[,;\s|]/u.test(draft.value))add(draft.value);else{validate();suggest();}});
+  draft.addEventListener('paste',event=>{const pasted=event.clipboardData?.getData('text');if(pasted!=null){event.preventDefault();add(draft.value.slice(0,draft.selectionStart)+pasted+draft.value.slice(draft.selectionEnd));}});
+  draft.addEventListener('keydown',event=>{
+    if(event.isComposing)return;
+    if(event.key==='Enter'||event.key===','||event.key===';'||event.key===' '){event.preventDefault();if(draft.value.trim())add(draft.value);}
+    else if(event.key==='Backspace'&&!draft.value&&tags.length){event.preventDefault();tags.pop();message='';draw();}
+  });
+  draft.addEventListener('focus',suggest);
+  draft.addEventListener('blur',event=>{if(suggestions.contains(event.relatedTarget))return;if(draft.value.trim())add(draft.value);suggestions.hidden=true;});
+  suggestions.addEventListener('focusout',event=>{if(!suggestions.contains(event.relatedTarget)&&event.relatedTarget!==draft){if(draft.value.trim())add(draft.value);suggestions.hidden=true;}});
+  editor.addEventListener('click',event=>{if(!event.target.closest('button'))draft.focus();});
+  form.addEventListener('reset',()=>queueMicrotask(()=>{tags=initial.slice();draft.value='';message='';draw();}));
+  draw();
+  return {validate,values:()=>{const values=combined();return unchanged(values)?legacy.slice():values;}};
+}
 function setupProfilePublishing(){
   const form=$("#addForm");
   const inviteInput=form.querySelector('[name="invite_url"]');
@@ -2080,17 +2179,16 @@ function setupProfilePublishing(){
   if(addModalSubtitle)addModalSubtitle.textContent="Neue Gruppen werden zur Prüfung gespeichert und nach Freigabe veröffentlicht. Du kannst auch anonym veröffentlichen – ein Konto ist nicht erforderlich.";
   form.querySelector('[name="platform"]')?.closest(".form-group")?.remove();
   const descriptionInput=form.querySelector('[name="description"]');
-  const tagsInput=form.querySelector('[name="tags"]');
+  const tagEditor=gtSetupTagEditor(form.querySelector('[name="tags"]'));
   function updateRequirements(){
     const count=gtDescriptionWords(descriptionInput.value);
     const counter=document.getElementById('gtWordCount');
     counter.textContent=count+' / 10 Wörter'+(count>=10?' ✓':'');
     counter.style.color=count>=10?'#15803d':'';
     descriptionInput.setCustomValidity(count<10?'Bitte schreibe mindestens 10 Wörter.':'');
-    tagsInput.setCustomValidity(gtPublishTags(tagsInput.value).length?'':'Bitte gib mindestens einen Hashtag ein.');
+    tagEditor.validate();
   }
   descriptionInput.addEventListener('input',updateRequirements);
-  tagsInput.addEventListener('input',updateRequirements);
   form.addEventListener('reset',()=>setTimeout(updateRequirements,0));
   updateRequirements();
   if(!form.querySelector("[name=age_restriction]")){
@@ -2109,7 +2207,8 @@ function setupProfilePublishing(){
     button.disabled=true;button.textContent="Gruppe wird gespeichert…";
     try{
       const description=String(fd.get("description")||"").trim();
-      const tags=gtPublishTags(fd.get("tags"));
+      const tags=tagEditor.values();
+      if(tags.length>GT_TAG_LIMIT)throw new Error("Bitte verwende maximal 5 Hashtags.");
       if(gtDescriptionWords(description)<10)throw new Error("Bitte schreibe mindestens 10 Wörter.");
       if(!tags.length)throw new Error("Bitte gib mindestens einen Hashtag ein.");
       if(!validGroupInvite(inviteUrl))throw new Error("Bitte gib einen gültigen WhatsApp- oder Telegram-Link ein.");
@@ -2178,7 +2277,7 @@ function setupNewProfiles(){
  $('#gtDeleteAccount').onclick=async()=>{if(!confirm('Konto und Profil dauerhaft löschen? Deine Gruppen werden anonymisiert.'))return;const {error}=await db.rpc('gt_delete_own_account');if(error){showNotice('myGroupsNotice',error.message);return}await db.auth.signOut();location.href='/'};
  }catch(err){panel.textContent=err.message;list.innerHTML=''} }
  if(mode||publicId)window.addEventListener('load',show);
- list.addEventListener('click',async e=>{const btn=e.target.closest('[data-own-edit]');if(!btn||!currentUser)return;e.preventDefault();e.stopImmediatePropagation();const item=btn.closest('.my-group-item'),g=JSON.parse(item.dataset.groupJson);if(item.querySelector('form'))return;const form=document.createElement('form');form.className='gt-inline-edit';form.innerHTML='<h3>Gruppenlink aktualisieren</h3>'+field('Neuer Einladungslink','invite',g.invite_url,'url')+'<p class="small">Deine Stimmen und Aufrufe bleiben erhalten.</p>'+`<div class="form-group"><label>Beschreibung</label><textarea name="description">${esc(g.description||'')}</textarea></div>`+field('Hashtags','tags',(g.tags||[]).join(', '))+'<button class="submit">Speichern</button><button type="button" class="nav-btn">Abbrechen</button>';item.append(form);form.querySelector('[type=button]').onclick=()=>form.remove();form.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(form),url=normalizeGroupInvite(f.get('invite'));try{if(!validGroupInvite(url))throw new Error('Ungültiger Gruppenlink.');if(!gtPublishTags(f.get('tags')).length)throw new Error('Bitte gib mindestens einen Hashtag ein.');if(url!==g.invite_url)await groupPublishMetadata(url,{retry:false});const {data,error}=await db.from('groups').update({invite_url:url,platform:groupPlatform(url),description:String(f.get('description')),tags:gtPublishTags(f.get('tags')),status:'pending'}).eq('id',g.id).eq('user_id',currentUser.id).select('id');if(error)throw error;if(!data?.length)throw new Error('Keine Berechtigung.');await loadMyGroups();showNotice('myGroupsNotice','Gespeichert. Erneute Prüfung erforderlich.','ok')}catch(err){showNotice('myGroupsNotice',err.message)}}},true);
+ list.addEventListener('click',async e=>{const btn=e.target.closest('[data-own-edit]');if(!btn||!currentUser)return;e.preventDefault();e.stopImmediatePropagation();const item=btn.closest('.my-group-item'),g=JSON.parse(item.dataset.groupJson);if(item.querySelector('form'))return;const form=document.createElement('form');form.className='gt-inline-edit';form.innerHTML='<h3>Gruppenlink aktualisieren</h3>'+field('Neuer Einladungslink','invite',g.invite_url,'url')+'<p class="small">Deine Stimmen und Aufrufe bleiben erhalten.</p>'+`<div class="form-group"><label>Beschreibung</label><textarea name="description">${esc(g.description||'')}</textarea></div>`+field('Hashtags','tags',(g.tags||[]).join(', '))+'<button class="submit">Speichern</button><button type="button" class="nav-btn">Abbrechen</button>';item.append(form);form.querySelector('[type=button]').onclick=()=>form.remove();const tagEditor=gtSetupTagEditor(form.querySelector('[name=tags]'),g.tags);form.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(form),url=normalizeGroupInvite(f.get('invite'));try{if(!validGroupInvite(url))throw new Error('Ungültiger Gruppenlink.');if(!tagEditor.validate())throw new Error('Bitte verwende 1 bis 5 Hashtags.');if(url!==g.invite_url)await groupPublishMetadata(url,{retry:false});const {data,error}=await db.from('groups').update({invite_url:url,platform:groupPlatform(url),description:String(f.get('description')),tags:tagEditor.values(),status:'pending'}).eq('id',g.id).eq('user_id',currentUser.id).select('id');if(error)throw error;if(!data?.length)throw new Error('Keine Berechtigung.');await loadMyGroups();showNotice('myGroupsNotice','Gespeichert. Erneute Prüfung erforderlich.','ok')}catch(err){showNotice('myGroupsNotice',err.message)}}},true);
 }
 
 setupProfilePublishing();
