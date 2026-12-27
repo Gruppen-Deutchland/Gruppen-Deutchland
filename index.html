@@ -1622,7 +1622,7 @@ $("#loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!db){s
 $("#registerForm").addEventListener("submit",async e=>{e.preventDefault();if(!db){showNotice("authNotice","Supabase ist nicht konfiguriert.");return}const form=e.currentTarget,fd=new FormData(form),password=String(fd.get("password")),confirm=String(fd.get("password_confirm")),username=String(fd.get("username")).trim();if(password!==confirm){showNotice("authNotice","Die Passwörter stimmen nicht überein.");return}const btn=form.querySelector("button[type=submit]"),old=btn.textContent;btn.disabled=true;btn.textContent="Registrierung…";const{data,error}=await db.auth.signUp({email:String(fd.get("email")).trim(),password,options:{data:{username}}});btn.disabled=false;btn.textContent=old;if(error){showNotice("authNotice",`Registrierung fehlgeschlagen: ${error.message}`);return}currentUser=data.session?.user||null;updateAuthUI();form.reset();if(currentUser){closeModal("authModal");showNotice("addNotice","✅ Konto erstellt. Du kannst jetzt deine Gruppe einreichen.","ok");openModal("addModal")}else{chooseAuthTab("login");showNotice("authNotice","✅ Konto erstellt. Bitte bestätige die E-Mail und melde dich danach an.","ok")}});
 $("#logoutBtn")?.addEventListener("click",async()=>{await db?.auth.signOut();currentUser=null;updateAuthUI();closeModal("myGroupsModal")});
 async function loadMyGroups(){const box=$("#myGroupsList");if(!db||!currentUser){box.innerHTML='<div class="my-group-empty">Bitte melde dich erneut an.</div>';return}box.innerHTML='<div class="my-group-empty">Deine Gruppen werden geladen…</div>';try{const result=await Promise.race([db.from("groups").select("id,name,description,category,platform,country,status,image_url,invite_url,tags,created_at,votes_count,link_status").eq("user_id",currentUser.id).order("created_at",{ascending:false}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Zeitüberschreitung beim Laden des Profils.")),12000))]);const{data,error}=result;if(error)throw error;clearNotice("myGroupsNotice");const rows=data||[];if(!rows.length){box.innerHTML='<div class="my-group-empty">Du hast noch keine Gruppe eingereicht.<br><br><button class="mini-green-btn" type="button" data-new-own-group>＋ Erste Gruppe hinzufügen</button></div>';return}const labels={pending:"In Prüfung",approved:"Veröffentlicht",rejected:"Abgelehnt"};box.innerHTML=rows.map(g=>`<article class="my-group-item" data-group-json="${esc(JSON.stringify(g))}">${g.image_url?`<img class="my-group-thumb" src="${esc(g.image_url)}" alt="">`:`<div class="my-group-thumb">💬</div>`}<div><h3>${esc(g.name||"Gruppe")}</h3><div class="my-group-meta">${countryInfo(g.country).flag} ${esc(g.category||"Community")} · <span class="status-pill status-${esc(g.status||"pending")}">${esc(g.link_status==="expired"?"Link abgelaufen":labels[g.status]||g.status||"In Prüfung")}</span></div><p class="small" style="margin-top:6px">${esc(g.description||"Keine Beschreibung")}</p></div><div class="my-group-actions"><button class="edit-own-group" data-own-edit="${esc(g.id)}" type="button">✏️ Bearbeiten</button><button class="delete-own-group" data-own-delete="${esc(g.id)}" type="button">🗑️ Löschen</button></div></article>`).join("")}catch(error){box.innerHTML='<div class="my-group-empty">Deine Gruppen konnten nicht geladen werden. Bitte aktualisiere die Seite oder versuche es erneut.</div>';showNotice("myGroupsNotice",error?.message||"Profil konnte nicht geladen werden.")}}
-$("#openMyGroups").addEventListener("click",async()=>{if(!currentUser)return;openModal("myGroupsModal");await loadMyGroups()});$("#refreshMyGroups").addEventListener("click",loadMyGroups);$("#myGroupsList").addEventListener("click",async e=>{if(e.target.closest("[data-new-own-group]")){closeModal("myGroupsModal");requestAddGroup();return}const edit=e.target.closest("[data-own-edit]");if(edit){const id=edit.dataset.ownEdit,{data}=await db.from("groups").select("name,description").eq("id",id).eq("user_id",currentUser.id).single();if(!data)return;const name=prompt("Gruppenname bearbeiten:",data.name||"");if(name===null||!name.trim())return;const description=prompt("Beschreibung bearbeiten:",data.description||"");if(description===null)return;const{error}=await db.from("groups").update({name:name.trim(),description:description.trim(),status:"pending"}).eq("id",id).eq("user_id",currentUser.id);if(error)showNotice("myGroupsNotice",error.message);else{showNotice("myGroupsNotice","✅ Gruppe gespeichert und erneut zur Prüfung gesendet.","ok");await loadMyGroups();await loadGroups()}return}const del=e.target.closest("[data-own-delete]");if(del){if(!confirm("Möchtest du diese Gruppe wirklich löschen?"))return;const{error}=await db.from("groups").delete().eq("id",del.dataset.ownDelete).eq("user_id",currentUser.id);if(error)showNotice("myGroupsNotice",error.message);else{showNotice("myGroupsNotice","Gruppe wurde gelöscht.","ok");await loadMyGroups();await loadGroups()}}});
+$("#openMyGroups").addEventListener("click",async()=>{if(!currentUser)return;openModal("myGroupsModal");await loadMyGroups()});$("#refreshMyGroups").addEventListener("click",loadMyGroups);$("#myGroupsList").addEventListener("click",async e=>{if(e.target.closest("[data-new-own-group]")){closeModal("myGroupsModal");requestAddGroup();return}const edit=e.target.closest("[data-own-edit]");if(edit){const id=edit.dataset.ownEdit,{data}=await db.from("groups").select("name,description").eq("id",id).eq("user_id",currentUser.id).single();if(!data)return;const name=prompt("Gruppenname bearbeiten:",data.name||"");if(name===null||!name.trim())return;const description=prompt("Beschreibung bearbeiten:",data.description||"");if(description===null)return;const{error}=await db.from("groups").update({name:name.trim(),description:description.trim(),status:"pending"}).eq("id",id).eq("user_id",currentUser.id);if(error)showNotice("myGroupsNotice",error.message);else{showNotice("myGroupsNotice","✅ Gruppe gespeichert und erneut zur Prüfung gesendet.","ok");await loadMyGroups();await loadGroups({fresh:true})}return}const del=e.target.closest("[data-own-delete]");if(del){if(!confirm("Möchtest du diese Gruppe wirklich löschen?"))return;const{error}=await db.from("groups").delete().eq("id",del.dataset.ownDelete).eq("user_id",currentUser.id);if(error)showNotice("myGroupsNotice",error.message);else{showNotice("myGroupsNotice","Gruppe wurde gelöscht.","ok");await loadMyGroups();await loadGroups({fresh:true})}}});
 /* Consulta directa con cancelación: evita que el perfil quede cargando sin fin. */
 loadMyGroups=async function(){
   const box=$("#myGroupsList");
@@ -1932,15 +1932,15 @@ $("#sendVote").addEventListener("click",async()=>{
   button.disabled=true;button.textContent="Wird gespeichert…";
   try{
     // La función Edge vote-once debe aceptar visitantes anónimos y registrados, y rechazar duplicados de forma permanente en el servidor.
-    const visitorId=getGroupTreffVisitorId();
-    const {data,error}=await db.functions.invoke("vote-once",{body:{group_id:String(state.voteGroup.id),visitor_id:visitorId}});
+    const visitorId=getGroupTreffVisitorId(),votedId=String(state.voteGroup.id);
+    const {data,error}=await db.functions.invoke("vote-once",{body:{group_id:votedId,visitor_id:visitorId}});
     if(error){
       console.error("vote-once:",error);
       alert("Abstimmung konnte nicht gespeichert werden. Bitte versuche es später erneut.");
       return;
     }
     if(data?.already_voted){
-      localStorage.setItem("vote:"+state.voteGroup.id,"1");
+      localStorage.setItem("vote:"+votedId,"1");
       closeModal("voteModal");
       alert("Du hast für diese Gruppe bereits abgestimmt.");
       return;
@@ -1950,9 +1950,14 @@ $("#sendVote").addEventListener("click",async()=>{
       alert("Abstimmung konnte nicht gespeichert werden. Bitte versuche es später erneut.");
       return;
     }
-    localStorage.setItem("vote:"+state.voteGroup.id,"1");
+    localStorage.setItem("vote:"+votedId,"1");
     closeModal("voteModal");
-    await loadGroups();
+    // The vote was confirmed. Update the local count immediately and then
+    // reconcile the small authoritative totals result without reloading all groups.
+    const voted=state.groups.find(g=>String(g.id)===votedId);
+    if(voted)voted.votes_count=(Number(voted.votes_count)||0)+1;
+    await refreshGroupTreffVoteTotals();
+    render();
   }finally{button.disabled=false;button.textContent=oldText;}
 });
 function sharePreviewUrl(group){return groupPageUrl(group)}
@@ -2331,7 +2336,7 @@ async function refreshGroupTreffVoteTotals(){
 }
 
 let gtSeoReady=false;
-async function loadGroups(){
+async function loadGroups({fresh=false}={}){
 if(!db){
 if(window.gtSeoConfig)return;
 state.groups=demoGroups();
@@ -2343,18 +2348,32 @@ openSharedGroupFromUrl();
 return
 }
 
-let data=null,error=null;
-
+let data=null,error=null,sharedDirectory=false;
+const publicPreviews=new Map();
+// Public, anonymous snapshot shared with the Worker SEO routes.
+// Do not forward the logged-in user's token or cookies to this endpoint.
+if(!fresh){
+  try{
+    const response=await fetch(GROUPTREFF_URL+"g/directory-data",{credentials:"omit",cache:"no-store",headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("Directory "+response.status);
+    const snapshot=await response.json();
+    if(snapshot.version!==3||!Array.isArray(snapshot.groups))throw new Error("Invalid directory");
+    data=snapshot.groups;
+    for(const g of data)if(g.gtPublicPreview)publicPreviews.set(String(g.id),g.gtPublicPreview);
+    sharedDirectory=true;
+  }catch(err){console.warn("Shared directory unavailable; using direct read.",err);}
+}
+if(!sharedDirectory){
 let r=await db
 .from("groups")
-.select("id,name,category,platform,country,description,image_url,invite_url,tags,rating_avg,votes_count,created_at,owner_name,user_id,owner_avatar,link_status")
+.select("id,name,category,platform,country,description,image_url,invite_url,tags,rating_avg,votes_count,created_at,owner_name,user_id,link_status")
 .eq("status","approved").order("created_at",{ascending:false}).order("id",{ascending:true});
 
 data=r.data;
 error=r.error;
 if(!error && Array.isArray(data)){
   for(let offset=data.length; data.length && data.length%1000===0 && offset<50000;){
-    const next=await db.from("groups").select("id,name,category,platform,country,description,image_url,invite_url,tags,rating_avg,votes_count,created_at,owner_name,user_id,owner_avatar,link_status").eq("status","approved").order("created_at",{ascending:false}).order("id",{ascending:true}).range(offset,offset+999);
+    const next=await db.from("groups").select("id,name,category,platform,country,description,image_url,invite_url,tags,rating_avg,votes_count,created_at,owner_name,user_id,link_status").eq("status","approved").order("created_at",{ascending:false}).order("id",{ascending:true}).range(offset,offset+999);
     if(next.error){error=next.error;break;}
     if(!next.data?.length)break;
     data=data.concat(next.data);offset=data.length;
@@ -2382,8 +2401,7 @@ $("#groupsGrid").innerHTML=`<div class="empty"><h3>⚠️ Gruppen konnten nicht 
 return
 }
 
-// Read only administrator-approved public previews; fail closed.
-const publicPreviews=new Map();
+// Direct-read fallback: read only administrator-approved public previews; fail closed.
 try {
   const ids=(data||[]).filter(g=>isAdultCategory(g.category)||window.gtSeoIsAdult?.(g)).map(g=>g.id);
   for(let i=0;i<ids.length;i+=100){
@@ -2392,6 +2410,7 @@ try {
     for(const row of result.data||[]) publicPreviews.set(String(row.group_id),{title:row.public_title,description:row.public_description,tags:row.public_tags});
   }
 } catch(e){publicPreviews.clear();console.warn("Public previews unavailable",e);}
+}
 state.groups=(data||[]).map(g=>({
 gtPublicPreview:publicPreviews.get(String(g.id)),
 ...g,
@@ -2407,7 +2426,7 @@ if(window.gtSeoConfig){
   state.page=expected.page;
   gtSeoReady=true;
 }
-await refreshGroupTreffVoteTotals();
+if(!sharedDirectory)await refreshGroupTreffVoteTotals();
 buildCountries();
 buildCategories();
 render();
@@ -2660,7 +2679,7 @@ loadGroups();
       const {error}=await db.from("groups").update({invite_url:normalized,name:safeName,image_url:(meta.image_url?await persistRemoteGroupImage(meta.image_url):"")||cleanImageUrl(group?.image_url),platform:meta.platform,status:"pending"}).eq("id",update.dataset.profileUpdate).eq("user_id",currentUser.id);
       if(error)throw error;
       showNotice("myGroupsNotice","✅ Link aktualisiert. Die Gruppe wird erneut geprüft.","ok");
-      await loadMyGroups();await loadGroups();
+      await loadMyGroups();await loadGroups({fresh:true});
     }catch(error){showNotice("myGroupsNotice",error.message||"Der Link konnte nicht aktualisiert werden.")}
   },true);
 })();
