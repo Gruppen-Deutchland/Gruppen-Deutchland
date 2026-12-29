@@ -2002,26 +2002,63 @@ const IMAGE_BUCKET="group-images";
 
 function cleanImageUrl(value){const url=String(value||"").trim();if(!url)return"";try{const u=new URL(url,window.location.href);return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return""}}
 
+// Optimize group photos only. Preserve banners, avatars, and original card CSS.
+const GT_THUMB_SIZE=128;
+const GT_THUMB_QUALITY=0.76;
+async function gtGroupPhotoWebP(blob){
+  if(!blob.type.startsWith("image/")||!blob.size||blob.size>8*1024*1024)throw new Error("Ungültiges Gruppenfoto");
+  // HTMLImageElement is also supported on mobile browsers without ImageBitmap.
+  const url=URL.createObjectURL(blob);
+  try{
+    const img=new Image();
+    await new Promise((resolve,reject)=>{
+      img.onload=resolve;
+      img.onerror=()=>reject(new Error("Gruppenfoto konnte nicht gelesen werden."));
+      img.src=url;
+    });
+    const w=img.naturalWidth,h=img.naturalHeight;
+    if(!w||!h||w*h>25000000)throw new Error("Ungültige Bildgröße");
+    const canvas=document.createElement("canvas");
+    canvas.width=canvas.height=GT_THUMB_SIZE;
+    const ctx=canvas.getContext("2d");
+    if(!ctx)throw new Error("Bildoptimierung wird nicht unterstützt.");
+    ctx.imageSmoothingEnabled=true;
+    ctx.imageSmoothingQuality="high";
+    const side=Math.min(w,h);
+    ctx.drawImage(img,(w-side)/2,(h-side)/2,side,side,0,0,GT_THUMB_SIZE,GT_THUMB_SIZE);
+    for(const quality of [GT_THUMB_QUALITY,0.68,0.60]){
+      const result=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+      if(!result||result.type!=="image/webp"||!result.size)throw new Error("WebP-Bildoptimierung wird nicht unterstützt.");
+      if(result.size<=8192||quality===0.60)return result;
+    }
+  }finally{URL.revokeObjectURL(url);}
+}
+
 async function persistRemoteGroupImage(imageUrl){
   const source=cleanImageUrl(imageUrl);
   if(!source||!db)return "";
-  if(source.startsWith(`${SUPABASE_URL}/storage/v1/object/public/group-images/`))return source;
+  const stored=source.startsWith(`${SUPABASE_URL}/storage/v1/object/public/group-images/`);
+  // Reuse a known thumbnail; existing originals are migrated separately.
+  if(stored && /\/thumb128-[^/?]+\.webp(?:\?|$)/i.test(source))return source;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),25000);
   try{
-    const response=await fetch(`${GROUPTREFF_URL}g/photo`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image_url:source}),cache:"no-store"});
+    const response=stored
+      ?await fetch(source,{signal:controller.signal})
+      :await fetch(`${GROUPTREFF_URL}g/photo`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image_url:source}),cache:"no-store",signal:controller.signal});
     if(!response.ok){const detail=await response.json().catch(()=>({}));throw new Error(detail.error||`IMAGE_HTTP_${response.status}`); }
-    const blob=await response.blob();
-    if(!blob.type.startsWith("image/")||blob.size>8*1024*1024)throw new Error("invalid image");
-    const ext=(blob.type.split("/")[1]||"jpg").replace(/[^a-z0-9]/gi,"")||"jpg";
+    const original=await response.blob();
+    const blob=await gtGroupPhotoWebP(original);
     const uploader=currentUser?.id||`guest-${crypto.randomUUID?.()||Math.random().toString(36).slice(2)}`;
-    const path=`groups/${uploader}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-    const{error}=await db.storage.from(IMAGE_BUCKET).upload(path,blob,{cacheControl:"31536000",upsert:false,contentType:blob.type});
+    const path=`groups/${uploader}/thumb128-${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
+    const{error}=await db.storage.from(IMAGE_BUCKET).upload(path,blob,{cacheControl:"31536000",upsert:false,contentType:"image/webp"});
     if(error)throw error;
     return cleanImageUrl(db.storage.from(IMAGE_BUCKET).getPublicUrl(path)?.data?.publicUrl)||"";
   }catch(error){
-    console.warn("GroupTreff: Das externe Gruppenbild konnte nicht dauerhaft gespeichert werden.",error);
+    console.warn("GroupTreff: Das Gruppenbild konnte nicht optimiert und gespeichert werden.",error);
     if(document.getElementById("addModal")?.classList.contains("active")) throw new Error(`Gruppenfoto: ${error.message||"IMAGE_STORAGE_FAILED"}`);
     return "";
-  }
+  }finally{clearTimeout(timeout);}
 }
 
 function isGenericGroupName(value){
